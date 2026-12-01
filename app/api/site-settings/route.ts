@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import prisma from '@/lib/prisma'
 import { randomUUID } from 'node:crypto'
 import { requireAdminPermissions } from '@/lib/admin-auth'
@@ -31,11 +32,18 @@ function sanitizeLandingContentValue(raw: string) {
   return JSON.stringify(sanitizeLandingContentAssets(parseLandingContent(raw)))
 }
 
+function refreshSiteConfiguration() {
+  // Invalida tanto la página como el layout, que también consume el contenido
+  // para idioma y metadatos.
+  revalidatePath("/", "layout")
+  revalidatePath("/")
+}
+
 // GET - Obtener todas las configuraciones
 export async function GET() {
   try {
     await ensureSiteSettingsTable()
-    const settings = await prisma.$queryRaw<SettingRow[]>`
+    const settings: SettingRow[] = await prisma.$queryRaw<SettingRow[]>`
       SELECT "key", "value"
       FROM "SiteSettings"
     `
@@ -111,6 +119,8 @@ export async function POST(request: NextRequest) {
         "updatedAt" = NOW()
     `
 
+    refreshSiteConfiguration()
+
     return NextResponse.json({ key, value: normalizedValue })
   } catch (error) {
     console.error('Error updating site setting:', error)
@@ -165,6 +175,8 @@ export async function PUT(request: NextRequest) {
         `
       )
     )
+
+    refreshSiteConfiguration()
 
     return NextResponse.json({ success: true })
   } catch (error) {

@@ -4,6 +4,11 @@ import { Analytics } from "@vercel/analytics/next"
 import { getLandingContentServer } from "@/lib/site-settings"
 import "./globals.css"
 
+// El idioma, los metadatos y el contenido del layout dependen de la
+// configuración administrable del landing.
+export const dynamic = "force-dynamic"
+export const revalidate = 0
+
 function parseKeywords(raw: string) {
   return raw
     .split(",")

@@ -11,6 +11,7 @@ export function LocationSection() {
   const VisitIcon = resolveLandingIcon(content.location.visitIconName, "Calendar")
   const ScheduleIcon = resolveLandingIcon(content.location.scheduleIconName, "Clock")
   const locationEnabled = isSectionEnabled("locationSectionEnabled")
+  const pickupBannerEnabled = isSectionEnabled("pickupBannerEnabled")
   const locationStyles = {
     "--support-image-featured-height": getSafePixelValue(
       content.business.supportImageFeaturedHeight,
@@ -128,13 +129,14 @@ export function LocationSection() {
               </div>
             </div>
 
-            {/* Events Banner */}
-            <div className="p-6 bg-primary/10 border border-primary/30 rounded-xl">
-              <h4 className="text-xl font-bold text-primary mb-2">{content.location.bannerTitle}</h4>
-              <p className="text-foreground">
-               {content.location.bannerDescription}
-              </p>
-            </div>
+            {pickupBannerEnabled ? (
+              <div className="p-6 bg-primary/10 border border-primary/30 rounded-xl">
+                <h4 className="text-xl font-bold text-primary mb-2">{content.location.bannerTitle}</h4>
+                <p className="text-foreground">
+                  {content.location.bannerDescription}
+                </p>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

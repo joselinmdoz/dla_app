@@ -12,6 +12,11 @@ import { ServiceLinksFloating } from "@/components/service-links-floating"
 import { LandingContentProvider } from "@/hooks/use-landing-content"
 import { getLandingContentServer, getSiteSettings, getStructuredDataFromContent } from "@/lib/site-settings"
 
+// El contenido del landing se administra desde la base de datos. No debe
+// quedar prerenderizado con los valores que existían al construir la imagen.
+export const dynamic = "force-dynamic"
+export const revalidate = 0
+
 export default async function Home() {
   const content = await getLandingContentServer()
   const settings = await getSiteSettings()
