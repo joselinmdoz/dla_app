@@ -38,8 +38,21 @@ const OFFICE_IMAGES_TABLE_SQL = `
   )
 `
 
+const LOGISTICS_PROVIDERS_TABLE_SQL = `
+  CREATE TABLE IF NOT EXISTS "LogisticsProvider" (
+    "id" TEXT PRIMARY KEY,
+    "name" TEXT NOT NULL,
+    "url" TEXT NOT NULL,
+    "isActive" BOOLEAN NOT NULL DEFAULT true,
+    "sortOrder" INTEGER NOT NULL DEFAULT 0,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )
+`
+
 async function ensureExtraTables() {
   await prisma.$executeRawUnsafe(OFFICE_IMAGES_TABLE_SQL)
+  await prisma.$executeRawUnsafe(LOGISTICS_PROVIDERS_TABLE_SQL)
   await ensurePromotionTables()
 }
 
@@ -92,6 +105,7 @@ export async function createSystemBackup(): Promise<SystemBackup> {
     featureCards,
     siteSettings,
     officeImages,
+    logisticsProviders,
     promotionCodes,
     promotionAudits,
   ] = await Promise.all([
@@ -109,6 +123,7 @@ export async function createSystemBackup(): Promise<SystemBackup> {
     prisma.featureCard.findMany(),
     prisma.siteSettings.findMany(),
     prisma.$queryRaw<JsonRecord[]>`SELECT * FROM "OfficeImage"`,
+    prisma.$queryRaw<JsonRecord[]>`SELECT * FROM "LogisticsProvider"`,
     prisma.$queryRaw<JsonRecord[]>`SELECT * FROM "PromotionCode"`,
     prisma.$queryRaw<JsonRecord[]>`SELECT * FROM "PromotionCodeAudit"`,
   ])
@@ -121,7 +136,7 @@ export async function createSystemBackup(): Promise<SystemBackup> {
     data: serializable({
       users, provinces, shippingTypes, cargoTypes, paymentMethods, categories,
       clients, products, shipments, shipmentProducts, heroSlides, featureCards,
-      siteSettings, officeImages, promotionCodes, promotionAudits,
+      siteSettings, officeImages, logisticsProviders, promotionCodes, promotionAudits,
     }),
   }
 }
@@ -185,6 +200,7 @@ export async function restoreSystemBackup(backup: SystemBackup) {
   const featureCards = rows(backup, "featureCards")
   const siteSettings = rows(backup, "siteSettings")
   const officeImages = rows(backup, "officeImages")
+  const logisticsProviders = rows(backup, "logisticsProviders")
   const promotionCodes = rows(backup, "promotionCodes")
   const promotionAudits = rows(backup, "promotionAudits")
 
@@ -192,6 +208,7 @@ export async function restoreSystemBackup(backup: SystemBackup) {
     await tx.$executeRawUnsafe('DELETE FROM "PromotionCodeAudit"')
     await tx.$executeRawUnsafe('DELETE FROM "PromotionCode"')
     await tx.$executeRawUnsafe('DELETE FROM "OfficeImage"')
+    await tx.$executeRawUnsafe('DELETE FROM "LogisticsProvider"')
     await tx.shipmentProduct.deleteMany()
     await tx.shipment.deleteMany()
     await tx.product.deleteMany()
@@ -228,6 +245,9 @@ export async function restoreSystemBackup(backup: SystemBackup) {
 
     for (const row of officeImages) {
       await tx.$executeRaw`INSERT INTO "OfficeImage" ("id", "imageUrl", "altText", "title", "description", "linkUrl", "sortOrder", "isActive", "createdAt", "updatedAt") VALUES (${String(row.id)}, ${String(row.imageUrl)}, ${String(row.altText)}, ${row.title ? String(row.title) : null}, ${row.description ? String(row.description) : null}, ${row.linkUrl ? String(row.linkUrl) : null}, ${Number(row.sortOrder) || 0}, ${Boolean(row.isActive)}, ${date(row.createdAt)}, ${date(row.updatedAt)})`
+    }
+    for (const row of logisticsProviders) {
+      await tx.$executeRaw`INSERT INTO "LogisticsProvider" ("id", "name", "url", "isActive", "sortOrder", "createdAt", "updatedAt") VALUES (${String(row.id)}, ${String(row.name)}, ${String(row.url)}, ${Boolean(row.isActive)}, ${Number(row.sortOrder) || 0}, ${date(row.createdAt)}, ${date(row.updatedAt)})`
     }
     for (const row of promotionCodes) {
       await tx.$executeRaw`INSERT INTO "PromotionCode" ("id", "promotionName", "publicCode", "tokenHash", "status", "issuedByUserId", "issuedByEmail", "issuedTo", "notes", "expiresAt", "redeemedByUserId", "redeemedByEmail", "redeemedAt", "cancelledByUserId", "cancelledByEmail", "cancelledAt", "createdAt", "updatedAt") VALUES (${String(row.id)}, ${String(row.promotionName)}, ${String(row.publicCode)}, ${String(row.tokenHash)}, ${String(row.status)}, ${String(row.issuedByUserId)}, ${row.issuedByEmail ? String(row.issuedByEmail) : null}, ${row.issuedTo ? String(row.issuedTo) : null}, ${row.notes ? String(row.notes) : null}, ${row.expiresAt ? date(row.expiresAt) : null}, ${row.redeemedByUserId ? String(row.redeemedByUserId) : null}, ${row.redeemedByEmail ? String(row.redeemedByEmail) : null}, ${row.redeemedAt ? date(row.redeemedAt) : null}, ${row.cancelledByUserId ? String(row.cancelledByUserId) : null}, ${row.cancelledByEmail ? String(row.cancelledByEmail) : null}, ${row.cancelledAt ? date(row.cancelledAt) : null}, ${date(row.createdAt)}, ${date(row.updatedAt)})`

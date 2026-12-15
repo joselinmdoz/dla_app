@@ -2,11 +2,11 @@
 
 import type { CSSProperties } from "react"
 import { ArrowDown, FastArrowRight, Phone } from "iconoir-react"
-import Link from "next/link"
 import { useHeroSlides } from '@/hooks/use-hero-slides'
 import { useLandingContent } from "@/hooks/use-landing-content"
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { getSafePixelValue } from "@/lib/landing-media"
+import { TrackingProvidersDialog } from "@/components/tracking-providers-dialog"
 
 export function Hero() {
   const { content, isSectionEnabled } = useLandingContent()
@@ -60,13 +60,12 @@ export function Hero() {
                 <Phone className="w-5 h-5" />
                 {content.business.phoneDisplay}
               </a>
-              <Link
-                href={content.business.trackingUrl}
+              <TrackingProvidersDialog
                 className="group flex items-center gap-2 px-8 py-4 border-2 border-primary text-primary font-bold tracking-wider rounded-lg hover:bg-primary hover:text-primary-foreground transition-all w-full sm:w-auto justify-center"
               >
                 {content.header.trackingButtonText}
                 <FastArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Link>
+              </TrackingProvidersDialog>
             </div>
 
             {/* Location Badge */}

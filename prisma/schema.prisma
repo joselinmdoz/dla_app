@@ -260,6 +260,18 @@ model FeatureCard {
   updatedAt   DateTime  @updatedAt()
 }
 
+model LogisticsProvider {
+  id        String   @id @default(cuid())
+  name      String
+  url       String
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt()
+
+  @@index([isActive, sortOrder])
+}
+
 // Configuración general del sitio
 model SiteSettings {
   id                    String   @id @default(cuid())

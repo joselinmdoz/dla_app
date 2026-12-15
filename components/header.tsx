@@ -3,9 +3,10 @@
 import type { CSSProperties } from "react"
 import { useState } from "react"
 import Link from "next/link"
-import { Menu, Xmark, MapPin, FastArrowRight, User, Facebook, Instagram, Tiktok } from "iconoir-react"
+import { Menu, Xmark, MapPin, FastArrowRight, User, Facebook, Instagram, Tiktok, Gamepad } from "iconoir-react"
 import { useLandingContent } from "@/hooks/use-landing-content"
 import { getSafePixelValue } from "@/lib/landing-media"
+import { TrackingProvidersDialog } from "@/components/tracking-providers-dialog"
 
 function isExternalUrl(url: string) {
   return /^https?:\/\//i.test(url)
@@ -56,12 +57,18 @@ export function Header() {
           {/* Desktop Nav */}
           <nav className="hidden md:flex flex-1 min-w-0 items-center justify-end gap-3 lg:gap-4 pl-6">
             <Link
-              href={business.trackingUrl}
+              href="/dash"
+              className="group shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2.5 bg-primary text-primary-foreground font-bold text-[1rem] tracking-wide rounded-lg hover:bg-primary/90 transition-colors"
+            >
+              <Gamepad className="h-5 w-5" />
+              Jugar DLA Dash
+            </Link>
+            <TrackingProvidersDialog
               className="group shrink-0 whitespace-nowrap flex items-center gap-2 px-4 lg:px-6 py-2.5 border-2 border-primary text-primary font-bold text-[1rem] tracking-wide rounded-lg hover:bg-primary hover:text-primary-foreground transition-all"
             >
               {header.trackingButtonText}
               <FastArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </Link>
+            </TrackingProvidersDialog>
             <div className="flex min-w-0 max-w-full items-center gap-4 lg:gap-5 overflow-x-auto px-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               {visibleNavButtons.map((button) => {
                 const href = normalizeHref(button.url)
@@ -99,12 +106,19 @@ export function Header() {
           {/* Mobile Actions */}
           <div className="flex items-center gap-2">
             <Link
-              href={business.trackingUrl}
+              href="/dash"
+              className="md:hidden flex items-center gap-1.5 px-3 py-2 bg-primary text-primary-foreground font-bold rounded-lg text-sm"
+              aria-label="Jugar DLA Dash"
+            >
+              <Gamepad className="h-4 w-4" />
+              <span className="hidden sm:inline">Jugar</span>
+            </Link>
+            <TrackingProvidersDialog
               className="md:hidden group flex items-center gap-2 px-4 py-2 border-2 border-primary text-primary font-bold tracking-wider rounded-lg hover:bg-primary hover:text-primary-foreground transition-all text-sm"
             >
               {header.trackingButtonText}
               <FastArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Link>
+            </TrackingProvidersDialog>
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="md:hidden p-2 text-foreground hover:text-primary transition-colors"

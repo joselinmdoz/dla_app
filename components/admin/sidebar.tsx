@@ -19,6 +19,7 @@ import {
   Database,
   Image,
   Building2,
+  Route,
   CreditCard,
   FileText,
   QrCode,
@@ -66,6 +67,12 @@ const navItems = [
     href: "/admin/service-pages",
     icon: FileText,
     permissions: [ADMIN_PERMISSIONS.SERVICE_PAGES_MANAGE],
+  },
+  {
+    label: "Proveedores logísticos",
+    href: "/admin/logistics-providers",
+    icon: Route,
+    permissions: [ADMIN_PERMISSIONS.LOGISTICS_PROVIDERS_MANAGE],
   },
   {
     label: "Envíos",
