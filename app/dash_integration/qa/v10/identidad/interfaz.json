@@ -1,0 +1,10 @@
+{
+  "source": false,
+  "checks": [
+    "Se puede omitir el perfil, corregir un nombre rechazado y elegir gratis.",
+    "Confirmación independiente, vuelta sin pagar, descuento y aviso de saldo insuficiente.",
+    "Copa reproducida, vista previa local y enlace fijo. Se simuló Web Share con JPEG y se probó la alternativa sin compartir.",
+    "Dieciséis territorios, provincia bloqueada, ocultación voluntaria y pantalla estrecha."
+  ],
+  "errors": []
+}

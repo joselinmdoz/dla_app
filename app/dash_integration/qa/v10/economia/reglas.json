@@ -1,0 +1,15 @@
+{
+  "engine": "903927d7753b8138624ea38c",
+  "profiles": 20,
+  "insufficient": 390,
+  "legacy": 200,
+  "duplicates": 30,
+  "exactWeights": [
+    132,
+    100,
+    68,
+    60,
+    40
+  ],
+  "replays": 40
+}

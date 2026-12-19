@@ -1,0 +1,33 @@
+{
+  "testOnly": true,
+  "prod": false,
+  "checks": [
+    "Perfiles del servidor con dos partidas reproducidas, cartera y canje de ejemplo",
+    "Respaldo con el servicio abierto y un cambio aún no confirmado",
+    "Rutas no admitidas y destinos ya existentes bloqueados",
+    "Recuperación a otro archivo, apertura desde createApp y comparación de perfil, cartera y estado",
+    "Rechazo de una huella de ejemplo alterada antes de crear el destino",
+    "La base fuente de ensayo conservó su escritura posterior"
+  ],
+  "errors": [],
+  "copied": {
+    "players": 2,
+    "identities": 2,
+    "guests": 0,
+    "archives": 0,
+    "runs": 2,
+    "commands": 0,
+    "prize_campaigns": 2,
+    "prize_runs": 2,
+    "prize_boxes": 2,
+    "prize_coupons": 2,
+    "prize_audit": 9,
+    "prize_confirmations": 0,
+    "alias_history": 0,
+    "start_ops": 0,
+    "run_rules": 0
+  },
+  "redeemed": 1,
+  "reserved": 1000,
+  "shaMatches": true
+}

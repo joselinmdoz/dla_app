@@ -1,0 +1,4 @@
+.privado/
+*.sqlite*
+*.bak
+*.env

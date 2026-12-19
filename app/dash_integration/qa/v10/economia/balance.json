@@ -1,0 +1,1065 @@
+{
+  "scenarioScope": "Diseños con fichas 1–5 por héroe. El coste directo del catálogo incluye también los diseños 6–10.",
+  "seed": 16122026,
+  "paths": 1000,
+  "engine": "4dd82b2fcddc6fcf178d18f4",
+  "economy": {
+    "version": "10.0",
+    "prices": [
+      400,
+      1200,
+      3000,
+      6000,
+      11000
+    ],
+    "values": [
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      45,
+      60
+    ],
+    "bonus": 0.12,
+    "ticketWeight": 8000,
+    "duplicateValue": [
+      0,
+      15,
+      20,
+      25,
+      35,
+      45,
+      15,
+      20,
+      25,
+      35,
+      45
+    ],
+    "renamePrice": 50000,
+    "rarities": [
+      "Original",
+      "Común",
+      "Rara",
+      "Épica",
+      "Legendaria",
+      "Mítica"
+    ],
+    "skinPrices": [
+      0,
+      15000,
+      35000,
+      75000,
+      150000,
+      300000,
+      15000,
+      35000,
+      75000,
+      150000,
+      300000
+    ],
+    "skins": [
+      0,
+      5,
+      10,
+      15,
+      25,
+      40,
+      5,
+      10,
+      15,
+      25,
+      40
+    ],
+    "skinWeights": [
+      0,
+      33,
+      25,
+      17,
+      15,
+      10
+    ],
+    "batch": [
+      0,
+      2,
+      2,
+      3,
+      3,
+      4
+    ],
+    "fragmentSlots": 6,
+    "seconds": {
+      "bike": 4,
+      "magnet": 1.2,
+      "shield": 0.6,
+      "turbo": 0.32,
+      "double": 1.6,
+      "box": 0
+    },
+    "range": 8.21,
+    "rangeAdd": 0.95,
+    "standardRank": 30
+  },
+  "allSkins": 2300000,
+  "workshop": 129600,
+  "extraPerBox": 6.27,
+  "skins": [
+    {
+      "id": 1,
+      "rarity": "Común",
+      "coins": 15000,
+      "fragments": 5,
+      "duplicate": 15,
+      "probability": 0.0132,
+      "expectedBoxes": 170.455,
+      "fragmentsPer1000": 33
+    },
+    {
+      "id": 2,
+      "rarity": "Rara",
+      "coins": 35000,
+      "fragments": 10,
+      "duplicate": 20,
+      "probability": 0.01,
+      "expectedBoxes": 431.25,
+      "fragmentsPer1000": 25
+    },
+    {
+      "id": 3,
+      "rarity": "Épica",
+      "coins": 75000,
+      "fragments": 15,
+      "duplicate": 25,
+      "probability": 0.0068000000000000005,
+      "expectedBoxes": 689.338,
+      "fragmentsPer1000": 23.8
+    },
+    {
+      "id": 4,
+      "rarity": "Legendaria",
+      "coins": 150000,
+      "fragments": 25,
+      "duplicate": 35,
+      "probability": 0.006,
+      "expectedBoxes": 1250.651,
+      "fragmentsPer1000": 21
+    },
+    {
+      "id": 5,
+      "rarity": "Mítica",
+      "coins": 300000,
+      "fragments": 40,
+      "duplicate": 45,
+      "probability": 0.004,
+      "expectedBoxes": 2312.5,
+      "fragmentsPer1000": 18
+    }
+  ],
+  "profiles": [
+    {
+      "agent": 0,
+      "level": 1,
+      "tier": 0,
+      "n": 64,
+      "truncated": 0,
+      "seconds": 29.919,
+      "metres": 521.723,
+      "goals": 3.141,
+      "coinsRun": 75.625,
+      "coinsMin": 151.661,
+      "boxesRun": 0.859,
+      "boxesMin": 1.723,
+      "totalRun": 99.344,
+      "totalMin": 199.228,
+      "withPausesMin": 175.733,
+      "duplicateMin": 10.806,
+      "inflationPct": 5.424,
+      "minutesFirstPack": 7.253,
+      "renameMinutes": 250.969,
+      "workshopMinutes": 650.511,
+      "upgradeMinutes": [
+        2.008,
+        6.023,
+        15.058,
+        30.116,
+        55.213
+      ],
+      "directCatalogueHours": 192.409,
+      "bySkin": [
+        {
+          "id": 1,
+          "coinMinutes": 75.291,
+          "fragmentMinutes": 98.905
+        },
+        {
+          "id": 2,
+          "coinMinutes": 175.678,
+          "fragmentMinutes": 250.228
+        },
+        {
+          "id": 3,
+          "coinMinutes": 376.453,
+          "fragmentMinutes": 399.982
+        },
+        {
+          "id": 4,
+          "coinMinutes": 752.906,
+          "fragmentMinutes": 725.678
+        },
+        {
+          "id": 5,
+          "coinMinutes": 1505.813,
+          "fragmentMinutes": 1341.805
+        }
+      ]
+    },
+    {
+      "agent": 0,
+      "level": 1,
+      "tier": 5,
+      "n": 64,
+      "truncated": 0,
+      "seconds": 31.138,
+      "metres": 574.857,
+      "goals": 3.266,
+      "coinsRun": 89.766,
+      "coinsMin": 172.971,
+      "boxesRun": 0.844,
+      "boxesMin": 1.626,
+      "totalRun": 127.026,
+      "totalMin": 244.768,
+      "withPausesMin": 216.904,
+      "duplicateMin": 10.194,
+      "inflationPct": 4.165,
+      "minutesFirstPack": 7.688,
+      "renameMinutes": 204.275,
+      "workshopMinutes": 529.48,
+      "upgradeMinutes": [
+        1.634,
+        4.903,
+        12.256,
+        24.513,
+        44.94
+      ],
+      "directCatalogueHours": 156.611,
+      "bySkin": [
+        {
+          "id": 1,
+          "coinMinutes": 61.282,
+          "fragmentMinutes": 104.841
+        },
+        {
+          "id": 2,
+          "coinMinutes": 142.992,
+          "fragmentMinutes": 265.248
+        },
+        {
+          "id": 3,
+          "coinMinutes": 306.412,
+          "fragmentMinutes": 423.989
+        },
+        {
+          "id": 4,
+          "coinMinutes": 612.824,
+          "fragmentMinutes": 769.234
+        },
+        {
+          "id": 5,
+          "coinMinutes": 1225.649,
+          "fragmentMinutes": 1422.342
+        }
+      ]
+    },
+    {
+      "agent": 1,
+      "level": 20,
+      "tier": 0,
+      "n": 64,
+      "truncated": 0,
+      "seconds": 65.888,
+      "metres": 1508.065,
+      "goals": 0.125,
+      "coinsRun": 226.391,
+      "coinsMin": 206.16,
+      "boxesRun": 2.266,
+      "boxesMin": 2.063,
+      "totalRun": 288.922,
+      "totalMin": 263.104,
+      "withPausesMin": 248.045,
+      "duplicateMin": 12.936,
+      "inflationPct": 4.917,
+      "minutesFirstPack": 6.059,
+      "renameMinutes": 190.039,
+      "workshopMinutes": 492.581,
+      "upgradeMinutes": [
+        1.52,
+        4.561,
+        11.402,
+        22.805,
+        41.809
+      ],
+      "directCatalogueHours": 145.697,
+      "bySkin": [
+        {
+          "id": 1,
+          "coinMinutes": 57.012,
+          "fragmentMinutes": 82.618
+        },
+        {
+          "id": 2,
+          "coinMinutes": 133.027,
+          "fragmentMinutes": 209.023
+        },
+        {
+          "id": 3,
+          "coinMinutes": 285.059,
+          "fragmentMinutes": 334.116
+        },
+        {
+          "id": 4,
+          "coinMinutes": 570.117,
+          "fragmentMinutes": 606.18
+        },
+        {
+          "id": 5,
+          "coinMinutes": 1140.235,
+          "fragmentMinutes": 1120.849
+        }
+      ]
+    },
+    {
+      "agent": 1,
+      "level": 20,
+      "tier": 5,
+      "n": 64,
+      "truncated": 0,
+      "seconds": 86.139,
+      "metres": 2185.084,
+      "goals": 0.297,
+      "coinsRun": 325.391,
+      "coinsMin": 226.649,
+      "boxesRun": 2.688,
+      "boxesMin": 1.872,
+      "totalRun": 444.071,
+      "totalMin": 309.315,
+      "withPausesMin": 295.589,
+      "duplicateMin": 11.737,
+      "inflationPct": 3.795,
+      "minutesFirstPack": 6.677,
+      "renameMinutes": 161.647,
+      "workshopMinutes": 418.99,
+      "upgradeMinutes": [
+        1.293,
+        3.88,
+        9.699,
+        19.398,
+        35.562
+      ],
+      "directCatalogueHours": 123.93,
+      "bySkin": [
+        {
+          "id": 1,
+          "coinMinutes": 48.494,
+          "fragmentMinutes": 91.057
+        },
+        {
+          "id": 2,
+          "coinMinutes": 113.153,
+          "fragmentMinutes": 230.373
+        },
+        {
+          "id": 3,
+          "coinMinutes": 242.471,
+          "fragmentMinutes": 368.243
+        },
+        {
+          "id": 4,
+          "coinMinutes": 484.942,
+          "fragmentMinutes": 668.095
+        },
+        {
+          "id": 5,
+          "coinMinutes": 969.885,
+          "fragmentMinutes": 1235.333
+        }
+      ]
+    },
+    {
+      "agent": 1,
+      "level": 30,
+      "tier": 0,
+      "n": 64,
+      "truncated": 0,
+      "seconds": 72.476,
+      "metres": 1735.448,
+      "goals": 0.266,
+      "coinsRun": 256.703,
+      "coinsMin": 212.516,
+      "boxesRun": 2.422,
+      "boxesMin": 2.005,
+      "totalRun": 323.547,
+      "totalMin": 267.853,
+      "withPausesMin": 253.843,
+      "duplicateMin": 12.571,
+      "inflationPct": 4.693,
+      "minutesFirstPack": 6.234,
+      "renameMinutes": 186.669,
+      "workshopMinutes": 483.847,
+      "upgradeMinutes": [
+        1.493,
+        4.48,
+        11.2,
+        22.4,
+        41.067
+      ],
+      "directCatalogueHours": 143.113,
+      "bySkin": [
+        {
+          "id": 1,
+          "coinMinutes": 56.001,
+          "fragmentMinutes": 85.015
+        },
+        {
+          "id": 2,
+          "coinMinutes": 130.669,
+          "fragmentMinutes": 215.089
+        },
+        {
+          "id": 3,
+          "coinMinutes": 280.004,
+          "fragmentMinutes": 343.812
+        },
+        {
+          "id": 4,
+          "coinMinutes": 560.008,
+          "fragmentMinutes": 623.77
+        },
+        {
+          "id": 5,
+          "coinMinutes": 1120.016,
+          "fragmentMinutes": 1153.374
+        }
+      ]
+    },
+    {
+      "agent": 1,
+      "level": 30,
+      "tier": 5,
+      "n": 64,
+      "truncated": 0,
+      "seconds": 77.213,
+      "metres": 1986.578,
+      "goals": 0.297,
+      "coinsRun": 286.844,
+      "coinsMin": 222.899,
+      "boxesRun": 2.453,
+      "boxesMin": 1.906,
+      "totalRun": 395.174,
+      "totalMin": 307.08,
+      "withPausesMin": 291.955,
+      "duplicateMin": 11.952,
+      "inflationPct": 3.892,
+      "minutesFirstPack": 6.557,
+      "renameMinutes": 162.824,
+      "workshopMinutes": 422.04,
+      "upgradeMinutes": [
+        1.303,
+        3.908,
+        9.769,
+        19.539,
+        35.821
+      ],
+      "directCatalogueHours": 124.832,
+      "bySkin": [
+        {
+          "id": 1,
+          "coinMinutes": 48.847,
+          "fragmentMinutes": 89.418
+        },
+        {
+          "id": 2,
+          "coinMinutes": 113.977,
+          "fragmentMinutes": 226.228
+        },
+        {
+          "id": 3,
+          "coinMinutes": 244.236,
+          "fragmentMinutes": 361.618
+        },
+        {
+          "id": 4,
+          "coinMinutes": 488.473,
+          "fragmentMinutes": 656.075
+        },
+        {
+          "id": 5,
+          "coinMinutes": 976.945,
+          "fragmentMinutes": 1213.107
+        }
+      ]
+    },
+    {
+      "agent": 2,
+      "level": 57,
+      "tier": 0,
+      "n": 64,
+      "truncated": 15,
+      "seconds": 176.103,
+      "metres": 6274.298,
+      "goals": 3.375,
+      "coinsRun": 851.938,
+      "coinsMin": 290.263,
+      "boxesRun": 5.906,
+      "boxesMin": 2.012,
+      "totalRun": 1014.95,
+      "totalMin": 345.803,
+      "withPausesMin": 338.123,
+      "duplicateMin": 12.617,
+      "inflationPct": 3.649,
+      "minutesFirstPack": 6.212,
+      "renameMinutes": 144.591,
+      "workshopMinutes": 374.78,
+      "upgradeMinutes": [
+        1.157,
+        3.47,
+        8.675,
+        17.351,
+        31.81
+      ],
+      "directCatalogueHours": 110.853,
+      "bySkin": [
+        {
+          "id": 1,
+          "coinMinutes": 43.377,
+          "fragmentMinutes": 84.706
+        },
+        {
+          "id": 2,
+          "coinMinutes": 101.214,
+          "fragmentMinutes": 214.305
+        },
+        {
+          "id": 3,
+          "coinMinutes": 216.886,
+          "fragmentMinutes": 342.56
+        },
+        {
+          "id": 4,
+          "coinMinutes": 433.773,
+          "fragmentMinutes": 621.498
+        },
+        {
+          "id": 5,
+          "coinMinutes": 867.545,
+          "fragmentMinutes": 1149.173
+        }
+      ]
+    },
+    {
+      "agent": 2,
+      "level": 57,
+      "tier": 5,
+      "n": 64,
+      "truncated": 7,
+      "seconds": 163.348,
+      "metres": 6053.991,
+      "goals": 3.797,
+      "coinsRun": 799.359,
+      "coinsMin": 293.616,
+      "boxesRun": 5.313,
+      "boxesMin": 1.951,
+      "totalRun": 1033.959,
+      "totalMin": 379.788,
+      "withPausesMin": 370.71,
+      "duplicateMin": 12.235,
+      "inflationPct": 3.222,
+      "minutesFirstPack": 6.406,
+      "renameMinutes": 131.653,
+      "workshopMinutes": 341.243,
+      "upgradeMinutes": [
+        1.053,
+        3.16,
+        7.899,
+        15.798,
+        28.964
+      ],
+      "directCatalogueHours": 100.934,
+      "bySkin": [
+        {
+          "id": 1,
+          "coinMinutes": 39.496,
+          "fragmentMinutes": 87.352
+        },
+        {
+          "id": 2,
+          "coinMinutes": 92.157,
+          "fragmentMinutes": 221
+        },
+        {
+          "id": 3,
+          "coinMinutes": 197.479,
+          "fragmentMinutes": 353.261
+        },
+        {
+          "id": 4,
+          "coinMinutes": 394.958,
+          "fragmentMinutes": 640.914
+        },
+        {
+          "id": 5,
+          "coinMinutes": 789.915,
+          "fragmentMinutes": 1185.074
+        }
+      ]
+    },
+    {
+      "agent": 2,
+      "level": 97,
+      "tier": 0,
+      "n": 64,
+      "truncated": 8,
+      "seconds": 155.558,
+      "metres": 5845.806,
+      "goals": 2.5,
+      "coinsRun": 753.297,
+      "coinsMin": 290.553,
+      "boxesRun": 4.5,
+      "boxesMin": 1.736,
+      "totalRun": 877.497,
+      "totalMin": 338.458,
+      "withPausesMin": 329.974,
+      "duplicateMin": 10.883,
+      "inflationPct": 3.215,
+      "minutesFirstPack": 7.202,
+      "renameMinutes": 147.729,
+      "workshopMinutes": 382.913,
+      "upgradeMinutes": [
+        1.182,
+        3.545,
+        8.864,
+        17.727,
+        32.5
+      ],
+      "directCatalogueHours": 113.259,
+      "bySkin": [
+        {
+          "id": 1,
+          "coinMinutes": 44.319,
+          "fragmentMinutes": 98.206
+        },
+        {
+          "id": 2,
+          "coinMinutes": 103.41,
+          "fragmentMinutes": 248.46
+        },
+        {
+          "id": 3,
+          "coinMinutes": 221.593,
+          "fragmentMinutes": 397.155
+        },
+        {
+          "id": 4,
+          "coinMinutes": 443.186,
+          "fragmentMinutes": 720.55
+        },
+        {
+          "id": 5,
+          "coinMinutes": 886.372,
+          "fragmentMinutes": 1332.323
+        }
+      ]
+    },
+    {
+      "agent": 2,
+      "level": 97,
+      "tier": 5,
+      "n": 64,
+      "truncated": 7,
+      "seconds": 154.14,
+      "metres": 6120.261,
+      "goals": 2.5,
+      "coinsRun": 769.172,
+      "coinsMin": 299.405,
+      "boxesRun": 4.344,
+      "boxesMin": 1.691,
+      "totalRun": 960.992,
+      "totalMin": 374.072,
+      "withPausesMin": 364.61,
+      "duplicateMin": 10.602,
+      "inflationPct": 2.834,
+      "minutesFirstPack": 7.393,
+      "renameMinutes": 133.664,
+      "workshopMinutes": 346.458,
+      "upgradeMinutes": [
+        1.069,
+        3.208,
+        8.02,
+        16.04,
+        29.406
+      ],
+      "directCatalogueHours": 102.476,
+      "bySkin": [
+        {
+          "id": 1,
+          "coinMinutes": 40.099,
+          "fragmentMinutes": 100.811
+        },
+        {
+          "id": 2,
+          "coinMinutes": 93.565,
+          "fragmentMinutes": 255.052
+        },
+        {
+          "id": 3,
+          "coinMinutes": 200.496,
+          "fragmentMinutes": 407.692
+        },
+        {
+          "id": 4,
+          "coinMinutes": 400.993,
+          "fragmentMinutes": 739.667
+        },
+        {
+          "id": 5,
+          "coinMinutes": 801.985,
+          "fragmentMinutes": 1367.671
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "agent": 0,
+      "level": 1,
+      "tier": 0,
+      "firstUpgrade": {
+        "mean": 2.728,
+        "p50": 2.695,
+        "p90": 3.377
+      },
+      "firstFragments": {
+        "mean": 67.906,
+        "p50": 61.471,
+        "p90": 121.245
+      },
+      "firstMixed": {
+        "mean": 58.137,
+        "p50": 61.471,
+        "p90": 86.272
+      },
+      "id1": {
+        "mean": 113.246,
+        "p50": 94.668,
+        "p90": 217.61
+      },
+      "rename": {
+        "mean": 284.993,
+        "p50": 284.864,
+        "p90": 290.28
+      },
+      "id2": {
+        "mean": 289.811,
+        "p50": 269.956,
+        "p90": 472.584
+      },
+      "id3": {
+        "mean": 431.077,
+        "p50": 401.834,
+        "p90": 712.807
+      },
+      "id4": {
+        "mean": 820.756,
+        "p50": 789.636,
+        "p90": 1216.474
+      },
+      "workshop": {
+        "mean": 738.139,
+        "p50": 738.063,
+        "p90": 746.271
+      },
+      "id5": {
+        "mean": 1510.86,
+        "p50": 1465.594,
+        "p90": 2165.069
+      },
+      "allFragments": {
+        "mean": 1801.74,
+        "p50": 1750.296,
+        "p90": 2413.499
+      },
+      "allMixed": {
+        "mean": 1719.707,
+        "p50": 1730.416,
+        "p90": 2169.505
+      },
+      "convertedUntilMixed": {
+        "mean": 10784.465,
+        "p50": 10540,
+        "p90": 15150
+      },
+      "balanceAfterMixed": {
+        "mean": 140518.502,
+        "p50": 154099,
+        "p90": 263747
+      }
+    },
+    {
+      "agent": 1,
+      "level": 20,
+      "tier": 0,
+      "firstUpgrade": {
+        "mean": 2.567,
+        "p50": 2.447,
+        "p90": 3.775
+      },
+      "firstMixed": {
+        "mean": 44.752,
+        "p50": 48.939,
+        "p90": 62.199
+      },
+      "firstFragments": {
+        "mean": 54.359,
+        "p50": 48.939,
+        "p90": 96.673
+      },
+      "id1": {
+        "mean": 88.541,
+        "p50": 73.711,
+        "p90": 164.601
+      },
+      "id2": {
+        "mean": 220.469,
+        "p50": 202.678,
+        "p90": 366.146
+      },
+      "id3": {
+        "mean": 354.025,
+        "p50": 325.591,
+        "p90": 595.138
+      },
+      "rename": {
+        "mean": 202.404,
+        "p50": 202.351,
+        "p90": 206.201
+      },
+      "id5": {
+        "mean": 1179.604,
+        "p50": 1134.927,
+        "p90": 1677.931
+      },
+      "workshop": {
+        "mean": 523.242,
+        "p50": 523.017,
+        "p90": 529.019
+      },
+      "id4": {
+        "mean": 631.812,
+        "p50": 604.907,
+        "p90": 941.291
+      },
+      "allFragments": {
+        "mean": 1408.405,
+        "p50": 1370.22,
+        "p90": 1876.467
+      },
+      "allMixed": {
+        "mean": 1328.039,
+        "p50": 1349.455,
+        "p90": 1666.569
+      },
+      "convertedUntilMixed": {
+        "mean": 10745.905,
+        "p50": 10730,
+        "p90": 14795
+      },
+      "balanceAfterMixed": {
+        "mean": 136927.767,
+        "p50": 147063,
+        "p90": 268718
+      }
+    },
+    {
+      "agent": 2,
+      "level": 57,
+      "tier": 0,
+      "firstUpgrade": {
+        "mean": 3.728,
+        "p50": 3.367,
+        "p90": 5.5
+      },
+      "firstMixed": {
+        "mean": 38.382,
+        "p50": 44.406,
+        "p90": 48.221
+      },
+      "firstFragments": {
+        "mean": 54.479,
+        "p50": 48.503,
+        "p90": 95.972
+      },
+      "id1": {
+        "mean": 89.221,
+        "p50": 77.636,
+        "p90": 164.059
+      },
+      "rename": {
+        "mean": 150.064,
+        "p50": 149.89,
+        "p90": 153.209
+      },
+      "id2": {
+        "mean": 222.854,
+        "p50": 204.811,
+        "p90": 364.16
+      },
+      "id3": {
+        "mean": 351.427,
+        "p50": 324.642,
+        "p90": 574.717
+      },
+      "workshop": {
+        "mean": 385.374,
+        "p50": 385.221,
+        "p90": 389.674
+      },
+      "id4": {
+        "mean": 641.169,
+        "p50": 605.618,
+        "p90": 955.625
+      },
+      "id5": {
+        "mean": 1190.574,
+        "p50": 1139.605,
+        "p90": 1773.362
+      },
+      "allMixed": {
+        "mean": 1271.069,
+        "p50": 1237.032,
+        "p90": 1619.787
+      },
+      "convertedUntilMixed": {
+        "mean": 10833.44,
+        "p50": 10540,
+        "p90": 14980
+      },
+      "balanceAfterMixed": {
+        "mean": 115459.727,
+        "p50": 105293,
+        "p90": 267581
+      },
+      "allFragments": {
+        "mean": 1418.867,
+        "p50": 1349.969,
+        "p90": 1942.712
+      }
+    },
+    {
+      "agent": 2,
+      "level": 97,
+      "tier": 0,
+      "firstUpgrade": {
+        "mean": 3.55,
+        "p50": 3.379,
+        "p90": 5.5
+      },
+      "firstMixed": {
+        "mean": 40.701,
+        "p50": 46.023,
+        "p90": 49.501
+      },
+      "firstFragments": {
+        "mean": 63.979,
+        "p50": 58.715,
+        "p90": 114.938
+      },
+      "id1": {
+        "mean": 104.449,
+        "p50": 89.982,
+        "p90": 195.633
+      },
+      "rename": {
+        "mean": 153.393,
+        "p50": 153.382,
+        "p90": 156.792
+      },
+      "id2": {
+        "mean": 257.007,
+        "p50": 230.673,
+        "p90": 430.57
+      },
+      "id3": {
+        "mean": 404.858,
+        "p50": 372.339,
+        "p90": 651.238
+      },
+      "workshop": {
+        "mean": 394.542,
+        "p50": 394.519,
+        "p90": 399.19
+      },
+      "id4": {
+        "mean": 754.128,
+        "p50": 728.687,
+        "p90": 1109.365
+      },
+      "id5": {
+        "mean": 1370.253,
+        "p50": 1321.28,
+        "p90": 1991.219
+      },
+      "allFragments": {
+        "mean": 1631.131,
+        "p50": 1569.891,
+        "p90": 2189.884
+      },
+      "allMixed": {
+        "mean": 1430.681,
+        "p50": 1414.764,
+        "p90": 1751.153
+      },
+      "convertedUntilMixed": {
+        "mean": 10760.485,
+        "p50": 10560,
+        "p90": 14425
+      },
+      "balanceAfterMixed": {
+        "mean": 100559.198,
+        "p50": 66555,
+        "p90": 261762
+      }
+    }
+  ],
+  "sample": {
+    "draws": 1000000,
+    "packs": 80396,
+    "byHero": [
+      [
+        0,
+        13394,
+        10052,
+        6787,
+        6082,
+        4004
+      ],
+      [
+        0,
+        13193,
+        10082,
+        6995,
+        5852,
+        3955
+      ]
+    ],
+    "units": [
+      0,
+      66418,
+      50260,
+      48248,
+      41765,
+      35813
+    ],
+    "coins": 27590990,
+    "convertedIfAllOwned": 6281030
+  }
+}

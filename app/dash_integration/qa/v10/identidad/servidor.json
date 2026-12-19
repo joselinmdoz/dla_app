@@ -1,0 +1,13 @@
+{
+  "sqlite": "memory",
+  "version": "10.0",
+  "checks": [
+    "Migración de esquema 2 a 3 conserva perfiles y saldo. Un invitado no reserva nombres.",
+    "Sesiones, CSRF, invitado vinculado, primer apodo gratuito, cliente anterior, moderación y variantes similares.",
+    "Dos partidas por HTTP reproducidas, 27 tablas, Copa aislada, representación y mapa independientes. Sin UUID ni sesión.",
+    "Privacidad reversible, marcas ocultas sin retroactividad, saldo insuficiente, cobro de 50.000 una vez, reintento y revisión obsoleta.",
+    "Corrección exclusivamente administrativa, gratis, con motivo, historial inmutable y auditoría de un único asiento.",
+    "Cortes UTC de semana y mes, sin traslado de marcas antiguas, contratos previos, retiradas y carreras sin comprobante excluidas.",
+    "16 territorios con carreras reproducidas, clasificación individual y cinco primeras marcas de un mapa."
+  ]
+}

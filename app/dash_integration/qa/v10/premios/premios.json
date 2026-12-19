@@ -1,0 +1,61 @@
+{
+  "environment": "Node SQLite V10 / ensayo aislado",
+  "testOnly": true,
+  "clock": 1797249600000,
+  "rng": "índices elegidos solo en este ensayo",
+  "passed": [
+    "Contrato inmutable y recuento exacto de las 100.000 posiciones",
+    "Permisos y contrato cerrado",
+    "Desactivado al inicio y sin activación retroactiva",
+    "Cotas de campaña y revisión obsoleta",
+    "Partidas sin validar, cantidades adulteradas y perfiles ajenos",
+    "Sin autorización explícita del verificador solo se crean recibos virtuales",
+    "Solo virtual para invitado vinculado, retiro y alta anterior a campaña",
+    "Siete franjas y cinco tamaños, descuento de $10 en el último intervalo",
+    "Validación de código, consulta inocua, rol, segunda sesión, confirmación y vencimiento del ticket",
+    "Canje único y bloqueo de referencia repetida",
+    "Revocación irrevocable, expiración y actualización de cartera",
+    "Estadísticas, clasificación y CSV sin códigos ni fórmulas",
+    "Controles SQL adicionales y rollback de una apertura abortada",
+    "Talla agotada, límites por jugador, mínimos de nivel y campaña inactiva",
+    "Presupuesto reservado por campaña entre revisiones",
+    "Sin traslado de intervalos al desasignar o agotar otra categoría",
+    "Gastos y conversiones sin doble recuento, agrupación, privacidad y filtros",
+    "Conexiones SQLite simultáneas, presupuesto de una muestra y canje único"
+  ],
+  "errors": [],
+  "positions": [
+    91799,
+    8000,
+    50,
+    50,
+    50,
+    50,
+    1
+  ],
+  "accounting": {
+    "runs": 3,
+    "active": 3,
+    "skins": 2,
+    "packs": 2,
+    "fragments": 10,
+    "coinsSpent": 65400
+  },
+  "concurrent": {
+    "boxes": [
+      409,
+      409,
+      "coins",
+      "coupon"
+    ],
+    "redeems": [
+      409,
+      "redeemed"
+    ],
+    "issued": 1,
+    "used": 1,
+    "cents": 500,
+    "remaining": 0,
+    "integrity": "ok"
+  }
+}

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121723">
+<meta name="dla-api" content="/api/">
+<meta name="robots" content="noindex,nofollow">
+<title>DLA Dash · Panel de recompensas V10</title>
+<link rel="stylesheet" href="./panel.css">
+<script defer src="../qr/jsQR.js"></script>
+<script defer src="./scanner.js"></script>
+<script defer src="./simulador.js"></script>
+<script defer src="./panel.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="10" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="3" y="17" width="7" height="4" rx="1.5"/><rect x="14" y="13" width="7" height="8" rx="1.5"/></symbol>
+ <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V4q0-1 1-1h4m8 0h4q1 0 1 1v4m0 8v4q0 1-1 1h-4M8 21H4q-1 0-1-1v-4m-1-4h20M8 8h.1m7.9 0h.1M8 16h.1m7.9 0h.1"/></symbol>
+ <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M21 5v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4V5Z M15 8v1m0 3v.5m0 3v.75"/></symbol>
+ <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4c5-5 9 5 15 0v11c-6 5-10-5-15 0"/></symbol>
+ <symbol id="i-log" viewBox="0 0 24 24"><path d="M3 5v5h5M3 10a9 9 0 1 1 2 8M12 7v5l4 2"/></symbol>
+ <symbol id="i-exit" viewBox="0 0 24 24"><path d="M11 20H4V4h7m-1 8h11l-4-4m4 4-4 4"/></symbol>
+ <symbol id="i-load" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 1 7"/></symbol>
+ <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/></symbol>
+ <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 10 9-5M3 7l9 5v10m-4-17.7 9 5"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+ <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h6m5 0h7M3 16h11m5 0h2"/><circle cx="11.5" cy="6" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+ <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/></symbol>
+</svg>
+<p id="loading" role="status">Verificando el acceso al panel…</p>
+<div id="layout" hidden>
+ <aside>
+  <div class="brand"><img src="/dash/assets/title.svg" alt="DLA Dash"><span>Panel de<br>recompensas</span></div>
+  <div class="env"><span>PRUEBAS</span> NO CANJEABLE</div>
+  <nav aria-label="Panel de recompensas">
+   <button data-screen="home" data-admin><svg><use href="#i-home"/></svg>Resumen</button>
+   <button data-screen="players" data-admin><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 7 0 0 1 16 0v2"/></svg>Jugadores</button>
+   <button data-screen="scan"><svg><use href="#i-scan"/></svg>Canjes</button>
+   <button data-screen="tickets" data-admin><svg><use href="#i-ticket"/></svg>Cupones</button>
+   <button data-screen="campaign" data-admin><svg><use href="#i-flag"/></svg>Campañas</button>
+   <button data-screen="sim" data-admin><svg viewBox="0 0 24 24"><path d="M4 20h16M6 16v-4m6 4V5m6 11V9"/></svg>Simular</button>
+   <button data-screen="audit" data-admin><svg><use href="#i-log"/></svg>Auditoría</button>
+  </nav>
+  <div class="profile"><div><b id="role"></b><small id="who"></small></div><button id="exit" aria-label="Cerrar sesión" title="Cerrar sesión"><svg><use href="#i-exit"/></svg></button></div>
+ </aside>
+ <main>
+  <header>
+   <div><p class="eyebrow" id="context">DLA VIAJES Y ENVÍOS</p><h1 id="title" tabindex="-1"></h1></div>
+   <div class="tools"><button id="filterToggle" class="alt" aria-expanded="false" aria-controls="filters"><svg><use href="#i-filter"/></svg><span>Filtros</span></button><button id="reload" class="alt" title="Actualizar" aria-label="Actualizar"><svg><use href="#i-load"/></svg></button></div>
+  </header>
+  <p id="offline" class="warning" role="alert" hidden>Sin conexión. Los cambios y los canjes requieren conexión al servidor.</p>
+  <p id="error" class="warning" role="alert" hidden></p>
+  <form id="filters" class="card" hidden>
+   <div class="grid3">
+    <label>Campaña<select id="campaignFilter"><option value="">Todas</option></select></label>
+    <label>Premio<select id="skuFilter"><option value="">Todos los tamaños</option></select></label>
+    <label>Estado<select id="stateFilter"><option value="">Todos</option></select></label>
+    <label>Desde<input id="from" type="date"></label><label>Hasta, incluido<input id="to" type="date"></label>
+    <div class="actions"><button type="button" id="clear" class="alt">Limpiar</button><button>Aplicar</button></div>
+   </div>
+   <p class="help">Las fechas se interpretan en tu zona horaria. Los cupones se filtran por fecha de emisión. La economía virtual, las altas y la adquisición de diseños usan solo las fechas. El estado y el premio solo se aplican a los cupones y a los registros correspondientes.</p>
+  </form>
+  <div id="scope" hidden></div>
+  <section id="home" hidden>
+   <div id="featured"></div>
+   <div id="totals"></div>
+   <div id="overview">
+    <article class="card">
+     <div class="lead"><h2>Premios por caja</h2><button class="link" data-go="tickets">Ver cupones ›</button></div>
+     <div class="legend"><i></i>Emitidos<i></i>Canjeados</div>
+     <div id="breakdown"></div>
+    </article>
+    <article class="card">
+     <div class="lead"><h2>Actividad de juego</h2><button class="link" data-export="rewards"><svg><use href="#i-download"/></svg>Premios CSV</button></div>
+     <div id="activity"></div>
+     <button class="alt wide" data-go="players">Ver jugadores y economía</button>
+    </article>
+   </div>
+   <article class="card">
+    <div class="lead"><h2>Ranking por provincia</h2><button data-export="ranking" class="alt"><svg><use href="#i-download"/></svg>CSV</button></div>
+    <p class="help">Solo se muestran marcas del ensayo validadas por el servidor. La provincia representada puede ser distinta del mapa de la carrera.</p>
+    <div id="ranking"></div>
+   </article>
+   <p class="help">Los registros de jugadores se filtran por fecha de alta. La actividad y el ranking se filtran por fecha y campaña. El saldo reserva todos los cupones emitidos, incluso los vencidos y revocados.</p>
+  </section>
+  <section id="players" hidden>
+   <article class="card">
+    <div class="lead"><h2>Jugadores y partidas</h2><button data-export="summary" class="alt"><svg><use href="#i-download"/></svg>Resumen CSV</button></div>
+    <div id="counts" class="reportColumns"></div>
+    <p class="help">Las altas se cuentan por la fecha de creación del perfil y su tipo actual. Un jugador activo tiene al menos una partida validada durante el período. La campaña solo filtra partidas, actividad y cajas. El premio y estado filtran las aperturas.</p>
+   </article>
+   <article class="card">
+    <div class="lead"><h2>Economía virtual</h2><span class="pill">Todas las campañas</span></div>
+    <div id="balances" class="reportColumns"></div>
+    <p class="help">Se incluyen todos los movimientos del período. Las fichas obtenidas incluyen las que se convierten en monedas. Cada diseño se cuenta al adquirirlo por primera vez.</p>
+   </article>
+   <article class="card">
+    <div class="lead"><h2>Actividad por grupo</h2><div class="actions"><button data-export="provinces" class="alt">Provincias CSV</button><button data-export="maps" class="alt">Mapas CSV</button><button data-export="heroes" class="alt">Personajes CSV</button></div></div>
+    <div class="segments" aria-label="Agrupar partidas"><button data-group="provinces" aria-pressed="true">Provincias</button><button data-group="maps" aria-pressed="false">Mapas</button><button data-group="heroes" aria-pressed="false">Personajes</button></div>
+    <div id="provinces"></div><div id="maps" hidden></div><div id="heroes" hidden></div>
+   </article>
+   <article class="card">
+    <div class="lead"><h2>Diseños y fichas</h2><button data-export="skins" class="alt"><svg><use href="#i-download"/></svg>Diseños CSV</button></div>
+    <p class="help">Adquisiciones y lotes recibidos en el período. Las compras antiguas sin identificador de diseño se agrupan en Histórico.</p>
+    <div id="skins"></div>
+   </article>
+   <article class="card" id="moderation">
+    <h2>Corregir un apodo</h2>
+    <p class="help">Busca en todas las cuentas registradas por apodo o identificador. Se muestran hasta 50 coincidencias. La corrección administrativa exige un motivo y conserva el saldo.</p>
+    <form class="selectRow" id="lookupPlayer"><label>Apodo o identificador<input id="playerSearch" type="search" maxlength="64" autocomplete="off"></label><button>Buscar</button></form>
+    <div id="accounts" aria-live="polite"></div>
+   </article>
+  </section>
+  <section id="scan" hidden>
+   <div class="scanPair">
+    <article class="card">
+     <div class="scanIntro"><div class="round"><svg><use href="#i-scan"/></svg></div><h2>Consultar cupón</h2></div>
+     <p>Escanea el QR de la cartera del cliente o escribe el código. La consulta conserva el cupón disponible.</p>
+     <button id="startScan" class="wide"><svg><use href="#i-scan"/></svg>Activar cámara</button>
+     <div id="camera" hidden>
+      <div class="feed"><video id="live" playsinline muted></video><i></i></div>
+      <p class="help">Centra el QR completo dentro del marco.</p>
+      <button id="stopScan" class="wide alt">Cerrar cámara</button>
+     </div>
+     <input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp" hidden>
+     <button class="alt wide" id="imageScan"><svg><use href="#i-img"/></svg>Leer QR en una imagen</button>
+     <p id="scanState" role="status"></p>
+     <div class="separator">O introduce el código</div>
+     <form id="query">
+      <label for="code">Código alfanumérico</label>
+      <input id="code" type="text" class="code" maxlength="64" placeholder="PRUEBA…" autocapitalize="characters" spellcheck="false" autocomplete="off" required>
+      <button class="dark wide" id="lookup"><svg><use href="#i-search"/></svg>Consultar código</button>
+     </form>
+     <p class="help">Las imágenes se procesan en este navegador. Solo se envía el código al servidor de pruebas.</p>
+    </article>
+    <div id="outcome" aria-live="polite"></div>
+   </div>
+  </section>
+  <section id="tickets" hidden>
+   <article class="card">
+    <div class="lead"><h2 id="ticketTitle">Cupones emitidos</h2><button data-export="coupons" class="alt"><svg><use href="#i-download"/></svg>CSV</button></div>
+    <p class="help">Últimos 200 resultados de prueba. Abre una fila para revisar el detalle y las condiciones. Una revocación es definitiva.</p>
+    <div id="issues"></div>
+   </article>
+  </section>
+  <section id="audit" hidden>
+   <article class="card">
+    <div class="lead"><h2>Historial de operaciones</h2><button data-export="audit" class="alt"><svg><use href="#i-download"/></svg>CSV</button></div>
+    <p class="help">Últimas 200 entradas del registro privado. Las fechas se muestran en hora local.</p>
+    <div id="events"></div>
+   </article>
+  </section>
+  <section id="campaign" hidden>
+   <div class="card">
+    <div class="selectRow"><label>Campaña de prueba<select id="campaignList"></select></label><button id="newCampaign" class="alt">+ Nueva campaña</button></div>
+    <div id="campaignSummary"></div>
+   </div>
+   <form id="campaignForm">
+    <article class="card">
+     <div class="lead"><h2>Configuración</h2><label class="check"><input id="active" type="checkbox">Simular emisiones</label></div>
+     <p class="help">Solo una campaña puede estar activa. Al pausarla se detienen las emisiones. Se respetan los cupones de prueba ya otorgados.</p>
+     <div class="grid3">
+      <label>Nombre<input id="name" type="text" required minlength="3" maxlength="70" autocomplete="off"></label>
+      <label>Inicio local<input id="start" type="datetime-local" step="1" required></label>
+      <label>Fin local<input id="end" type="datetime-local" step="1" required></label>
+      <label>Presupuesto en USD<input id="budget" type="number" min="5" max="1000" step=".01" required></label>
+      <label>Cupones en total<input id="maximum" type="number" min="1" max="200" required></label>
+      <label>Cupones por jugador<input id="perPlayer" type="number" min="1" max="200" required></label>
+      <label>Vigencia en días<input id="ttlDays" type="number" min="1" max="90" required></label>
+      <label>Multiplicador mínimo<input id="minLevel" type="number" min="1" max="97" required></label>
+     </div>
+    </article>
+    <article class="card">
+     <div class="lead"><h2>Reparto de premios</h2><output id="sum"></output></div>
+     <p class="help">La distribución es fija y la calcula el servidor. Cada categoría pausada, agotada o sin presupuesto entrega monedas en su lugar.</p>
+     <div id="weights"></div>
+     <p id="rollover" class="help"></p>
+    </article>
+    <article class="card">
+     <h2>Bases de la simulación</h2>
+     <label>Reglas<textarea id="rules" minlength="10" maxlength="1000" required></textarea></label>
+     <label>Elegibilidad<textarea id="eligibility" minlength="10" maxlength="1000" required></textarea></label>
+     <label>Condiciones de canje<textarea id="terms" minlength="10" maxlength="1000" required></textarea></label>
+     <p class="help">Todas las campañas de este panel generan exclusivamente pruebas sin valor económico.</p>
+     <button id="save">Revisar cambios</button>
+    </article>
+   </form>
+   <article class="card"><h2>Revisiones de la campaña</h2><div id="history"></div></article>
+  </section>
+  <section id="sim" hidden></section>
+  <footer>Entorno de pruebas · Cupones NO CANJEABLES <span id="updated"></span></footer>
+ </main>
+</div>
+<dialog id="confirm" aria-labelledby="promptTitle">
+ <div class="lead"><h2 id="promptTitle"></h2><button class="alt" id="dismiss" aria-label="Cerrar"><svg><use href="#i-close"/></svg></button></div>
+ <form id="prompt"><div id="promptContent"></div><div class="actions"><button type="button" class="alt" id="cancel">Cancelar</button><button id="accept">Confirmar</button></div></form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

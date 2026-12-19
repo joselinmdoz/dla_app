@@ -1,0 +1,139 @@
+{
+  "errors": [],
+  "dims": [
+    {
+      "w": 320,
+      "h": 568,
+      "id": 8,
+      "overflowX": 0,
+      "overflowY": 0,
+      "gap": 21,
+      "minW": 43,
+      "minH": 32
+    },
+    {
+      "w": 320,
+      "h": 568,
+      "id": 5,
+      "overflowX": 0,
+      "overflowY": 0,
+      "gap": 76,
+      "minW": 43,
+      "minH": 32
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "id": 8,
+      "overflowX": 0,
+      "overflowY": 0,
+      "gap": 27,
+      "minW": 52,
+      "minH": 38
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "id": 5,
+      "overflowX": 0,
+      "overflowY": 0,
+      "gap": 93,
+      "minW": 52,
+      "minH": 38
+    },
+    {
+      "w": 844,
+      "h": 390,
+      "id": 8,
+      "overflowX": 0,
+      "overflowY": 0,
+      "gap": 31,
+      "minW": 55,
+      "minH": 30
+    },
+    {
+      "w": 844,
+      "h": 390,
+      "id": 5,
+      "overflowX": 0,
+      "overflowY": 0,
+      "gap": 96,
+      "minW": 55,
+      "minH": 30
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "id": 8,
+      "overflowX": 0,
+      "overflowY": 0,
+      "gap": 43,
+      "minW": 83,
+      "minH": 47
+    },
+    {
+      "w": 1366,
+      "h": 768,
+      "id": 5,
+      "overflowX": 0,
+      "overflowY": 0,
+      "gap": 145,
+      "minW": 83,
+      "minH": 47
+    }
+  ],
+  "names": [
+    "Original",
+    "Guajiro",
+    "Deportista",
+    "Aviador",
+    "Tropical",
+    "Élite",
+    "Aventurero",
+    "Pelotero",
+    "Corsario del Caribe",
+    "Samurai",
+    "Dragón Imperial",
+    "Original",
+    "Guajiro",
+    "Explorador",
+    "Aviador",
+    "Tropical",
+    "Élite",
+    "Marinerito",
+    "Chef",
+    "Hechicero",
+    "Guardián de Hielo",
+    "Fénix"
+  ],
+  "persisted": {
+    "owned": [
+      [
+        0,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      [
+        0,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    ],
+    "equipped": [
+      10,
+      10
+    ],
+    "balance": 150000,
+    "tickets": 100
+  },
+  "oldCanje": [
+    150000,
+    97
+  ]
+}

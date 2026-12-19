@@ -1,0 +1,152 @@
+{
+  "version": "aventuras/1",
+  "draft": false,
+  "approvalRequired": false,
+  "originals": [
+    "nico-00",
+    "kiko-00"
+  ],
+  "choices": [
+    {
+      "key": "nico-01",
+      "hero": "Dani",
+      "name": "Guajiro",
+      "rarity": "Común",
+      "decision": "keep"
+    },
+    {
+      "key": "nico-02",
+      "hero": "Dani",
+      "name": "Deportista",
+      "rarity": "Rara",
+      "decision": "keep"
+    },
+    {
+      "key": "nico-03",
+      "hero": "Dani",
+      "name": "Aviador",
+      "rarity": "Épica",
+      "decision": "keep"
+    },
+    {
+      "key": "nico-04",
+      "hero": "Dani",
+      "name": "Tropical",
+      "rarity": "Legendaria",
+      "decision": "keep"
+    },
+    {
+      "key": "nico-05",
+      "hero": "Dani",
+      "name": "Élite",
+      "rarity": "Mítica",
+      "decision": "keep"
+    },
+    {
+      "key": "nico-06",
+      "hero": "Dani",
+      "name": "Aventurero",
+      "rarity": "Común",
+      "decision": "keep"
+    },
+    {
+      "key": "nico-07",
+      "hero": "Dani",
+      "name": "Pelotero",
+      "rarity": "Rara",
+      "decision": "keep"
+    },
+    {
+      "key": "nico-08",
+      "hero": "Dani",
+      "name": "Corsario del Caribe",
+      "rarity": "Épica",
+      "decision": "keep"
+    },
+    {
+      "key": "nico-09",
+      "hero": "Dani",
+      "name": "Samurai",
+      "rarity": "Legendaria",
+      "decision": "keep"
+    },
+    {
+      "key": "nico-10",
+      "hero": "Dani",
+      "name": "Dragón Imperial",
+      "rarity": "Mítica",
+      "decision": "keep"
+    },
+    {
+      "key": "kiko-01",
+      "hero": "Leo",
+      "name": "Guajiro",
+      "rarity": "Común",
+      "decision": "keep"
+    },
+    {
+      "key": "kiko-02",
+      "hero": "Leo",
+      "name": "Explorador",
+      "rarity": "Rara",
+      "decision": "keep"
+    },
+    {
+      "key": "kiko-03",
+      "hero": "Leo",
+      "name": "Aviador",
+      "rarity": "Épica",
+      "decision": "keep"
+    },
+    {
+      "key": "kiko-04",
+      "hero": "Leo",
+      "name": "Tropical",
+      "rarity": "Legendaria",
+      "decision": "keep"
+    },
+    {
+      "key": "kiko-05",
+      "hero": "Leo",
+      "name": "Élite",
+      "rarity": "Mítica",
+      "decision": "keep"
+    },
+    {
+      "key": "kiko-06",
+      "hero": "Leo",
+      "name": "Marinerito",
+      "rarity": "Común",
+      "decision": "keep"
+    },
+    {
+      "key": "kiko-07",
+      "hero": "Leo",
+      "name": "Chef",
+      "rarity": "Rara",
+      "decision": "keep"
+    },
+    {
+      "key": "kiko-08",
+      "hero": "Leo",
+      "name": "Hechicero",
+      "rarity": "Épica",
+      "decision": "keep"
+    },
+    {
+      "key": "kiko-09",
+      "hero": "Leo",
+      "name": "Guardián de Hielo",
+      "rarity": "Legendaria",
+      "decision": "keep"
+    },
+    {
+      "key": "kiko-10",
+      "hero": "Leo",
+      "name": "Fénix",
+      "rarity": "Mítica",
+      "decision": "keep"
+    }
+  ],
+  "scope": "catalog-only"
+}

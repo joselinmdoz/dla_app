@@ -1,0 +1,428 @@
+{
+  "database": "SQLite en memoria",
+  "source": "web/dash",
+  "rules": "10.0",
+  "focus": "Evento focus simulado en la portada de Edge",
+  "checks": [
+    "Dos navegadores, sesiones distintas para la misma cuenta y dos perfiles locales independientes.",
+    "A compró Guajiro de Dani por 15.000 monedas. Dos fichas devolvieron 30 monedas. B recuperó saldo, modelo e inventario al volver a la portada.",
+    "B canjeó 10 fichas de Explorador de Leo sin gastar monedas. A recuperó al personaje, los dos diseños y las tres fichas restantes.",
+    "Al cambiar de usuario con la cartera abierta se sustituyó la sesión A. B conservó su inventario incluso tras recargar.",
+    "Tras 31 minutos simulados ambas sesiones vencieron. Los documentos locales y sus respaldos se conservaron byte por byte."
+  ],
+  "sessions": [
+    {
+      "device": "A",
+      "version": "159.0.4402.55",
+      "viewport": {
+        "width": 960,
+        "height": 640
+      },
+      "simulatedMobile": false
+    },
+    {
+      "device": "B",
+      "version": "159.0.4402.55",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "simulatedMobile": true
+    }
+  ],
+  "purchases": [
+    {
+      "device": "A",
+      "receipt": {
+        "kind": "skin",
+        "hero": 0,
+        "id": 1,
+        "method": "coins",
+        "coins": -14970,
+        "tickets": 0,
+        "fragments": -2,
+        "converted": 30
+      },
+      "before": {
+        "rev": 1,
+        "actor": 0,
+        "coins": 53000,
+        "equipped": [
+          0,
+          0
+        ],
+        "owned": [
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "fragments": [
+          [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            10,
+            0,
+            0,
+            0
+          ]
+        ],
+        "model": 1
+      },
+      "after": {
+        "rev": 2,
+        "actor": 0,
+        "coins": 38030,
+        "equipped": [
+          1,
+          0
+        ],
+        "owned": [
+          [
+            0,
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        "fragments": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            10,
+            0,
+            0,
+            0
+          ]
+        ],
+        "model": 1
+      }
+    },
+    {
+      "device": "B",
+      "receipt": {
+        "kind": "skin",
+        "hero": 1,
+        "id": 2,
+        "method": "fragments",
+        "coins": 0,
+        "tickets": 0,
+        "fragments": -10,
+        "converted": 0
+      },
+      "before": {
+        "rev": 3,
+        "actor": 1,
+        "coins": 38030,
+        "equipped": [
+          1,
+          0
+        ],
+        "owned": [
+          [
+            0,
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        "fragments": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            10,
+            0,
+            0,
+            0
+          ]
+        ],
+        "model": 2
+      },
+      "after": {
+        "rev": 4,
+        "actor": 1,
+        "coins": 38030,
+        "equipped": [
+          1,
+          2
+        ],
+        "owned": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "fragments": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "model": 2
+      }
+    }
+  ],
+  "sync": [
+    {
+      "from": "A",
+      "to": "B",
+      "previous": 1,
+      "received": {
+        "rev": 2,
+        "actor": 0,
+        "coins": 38030,
+        "equipped": [
+          1,
+          0
+        ],
+        "owned": [
+          [
+            0,
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        "fragments": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            10,
+            0,
+            0,
+            0
+          ]
+        ],
+        "model": 1
+      },
+      "header": {
+        "coins": "38 mil",
+        "fragments": "13"
+      }
+    },
+    {
+      "from": "B",
+      "to": "A",
+      "previous": 2,
+      "received": {
+        "rev": 4,
+        "actor": 1,
+        "coins": 38030,
+        "equipped": [
+          1,
+          2
+        ],
+        "owned": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "fragments": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "model": 2
+      },
+      "header": {
+        "coins": "38.030",
+        "fragments": "3"
+      }
+    }
+  ],
+  "errors": [],
+  "clientSha256": {
+    "src/cuenta.js": "d8cd0793868e13420ff55edbd4874148f365326cd589527d837c7ca6cbd72ec6",
+    "src/economia.js": "20cf1bcab0665addc47877c29030a8fd1db224c30b38333a06fe5e3149ddaf3a",
+    "src/coleccion.js": "b1df94eeb938ce97c4e8615e16443877fea8232d460ac312b7a8c320838bfda0"
+  },
+  "initial": {
+    "rev": 1,
+    "actor": 0,
+    "coins": 53000,
+    "equipped": [
+      0,
+      0
+    ],
+    "owned": [
+      [
+        0
+      ],
+      [
+        0
+      ]
+    ],
+    "fragments": [
+      [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        10,
+        0,
+        0,
+        0
+      ]
+    ],
+    "model": 0
+  },
+  "afterUserChange": {
+    "A": {
+      "rev": 1,
+      "actor": 0,
+      "coins": 820,
+      "equipped": [
+        0,
+        0
+      ],
+      "owned": [
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      "fragments": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "model": 0
+    },
+    "B": {
+      "rev": 4,
+      "actor": 1,
+      "coins": 38030,
+      "equipped": [
+        1,
+        2
+      ],
+      "owned": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "fragments": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "model": 2
+    }
+  },
+  "expiration": {
+    "simulatedMinutes": 31,
+    "disconnected": 2,
+    "localCopiesIntact": 4,
+    "unchangedServerProfiles": 2
+  }
+}

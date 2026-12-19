@@ -1,0 +1,165 @@
+{
+  "checks": [
+    "Sin permiso redirige al acceso",
+    "Cartera de 004 sin elegir apodo, titular, producto y QR coincidente",
+    "HTTP rechaza pesos, cambio de categoría y operaciones administrativas de empleados",
+    "Filtro de estado y CSV sin código público",
+    "Pesos de solo lectura, configuración y pausa con dos revisiones",
+    "Simulador sin edición de probabilidades y proyección por rareza",
+    "Corrección administrativa con motivo, sin cobro y visible en búsqueda",
+    "Resumen, provincias, personajes, mapas y diseños exportables",
+    "Código inexistente no ofrece canje",
+    "Consulta manual y cupón previamente usado",
+    "QR ajeno rechazado sin enviar al servidor",
+    "QR inclinado de imagen leído por jsQR y consultado sin canje",
+    "Permiso de cámara denegado conserva la entrada manual",
+    "Cámara simulada por MediaStream, activación expresa y apagado al leer",
+    "Sin confirmar y al cancelar no se consume el cupón",
+    "Desconexión borra la autorización de canje",
+    "Dos confirmaciones concurrentes, una sola operación aceptada",
+    "Auditoría, recompensas y ranking exportables",
+    "Cierre y retirada del acceso al panel",
+    "Revocación confirmada y rechazada en consulta",
+    "Cupón vencido sin opción de confirmar",
+    "Expiración de sesión oculta información"
+  ],
+  "screens": [
+    {
+      "file": "panel-resumen.png",
+      "width": 1344,
+      "content": 1344,
+      "screen": "Resumen"
+    },
+    {
+      "file": "panel-resumen-390.png",
+      "width": 390,
+      "content": 390,
+      "screen": "Resumen"
+    },
+    {
+      "file": "panel-canjes-390.png",
+      "width": 390,
+      "content": 390,
+      "screen": "Canjes"
+    },
+    {
+      "file": "panel-cupones.png",
+      "width": 1344,
+      "content": 1344,
+      "screen": "Cupones"
+    },
+    {
+      "file": "panel-campana.png",
+      "width": 1344,
+      "content": 1344,
+      "screen": "Campañas"
+    },
+    {
+      "file": "panel-productos.png",
+      "width": 1344,
+      "content": 1344,
+      "screen": "Campañas"
+    },
+    {
+      "file": "panel-campana-320.png",
+      "width": 320,
+      "content": 320,
+      "screen": "Campañas"
+    },
+    {
+      "file": "panel-campana-390.png",
+      "width": 390,
+      "content": 390,
+      "screen": "Campañas"
+    },
+    {
+      "file": "panel-campana-844.png",
+      "width": 844,
+      "content": 844,
+      "screen": "Campañas"
+    },
+    {
+      "file": "panel-campana-1000.png",
+      "width": 1000,
+      "content": 1000,
+      "screen": "Campañas"
+    },
+    {
+      "file": "panel-productos-390.png",
+      "width": 390,
+      "content": 390,
+      "screen": "Campañas"
+    },
+    {
+      "file": "panel-simular.png",
+      "width": 1344,
+      "content": 1344,
+      "screen": "Simulador económico"
+    },
+    {
+      "file": "panel-simular-320.png",
+      "width": 320,
+      "content": 320,
+      "screen": "Simulador económico"
+    },
+    {
+      "file": "panel-simular-390.png",
+      "width": 390,
+      "content": 390,
+      "screen": "Simulador económico"
+    },
+    {
+      "file": "panel-jugadores-390.png",
+      "width": 390,
+      "content": 390,
+      "screen": "Jugadores"
+    },
+    {
+      "file": "panel-jugadores.png",
+      "width": 1344,
+      "content": 1344,
+      "screen": "Jugadores"
+    },
+    {
+      "file": "panel-correccion.png",
+      "width": 1344,
+      "content": 1344,
+      "screen": "Jugadores"
+    },
+    {
+      "file": "panel-validado-390.png",
+      "width": 390,
+      "content": 390,
+      "screen": "Canjes"
+    },
+    {
+      "file": "panel-validado.png",
+      "width": 1344,
+      "content": 1344,
+      "screen": "Canjes"
+    },
+    {
+      "file": "panel-confirmacion-390.png",
+      "width": 390,
+      "content": 390,
+      "screen": "Canjes"
+    },
+    {
+      "file": "panel-auditoria.png",
+      "width": 1344,
+      "content": 1344,
+      "screen": "Auditoría"
+    },
+    {
+      "file": "panel-auditoria-390.png",
+      "width": 390,
+      "content": 390,
+      "screen": "Auditoría"
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "network": [],
+  "camera": "simulada con MediaStream de canvas. Sin acceso a dispositivos.",
+  "browser": "159.0.4402.55"
+}

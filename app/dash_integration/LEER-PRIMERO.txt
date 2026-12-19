@@ -1,0 +1,71 @@
+DLA DASH  |  V10.1  ·  Colección de Aventuras
+Guía para actualizar /dash/  ·  17 de diciembre de 2026
+
+Descomprime la entrega en una carpeta PRIVADA. Conserva el ZIP completo fuera
+de la raíz web. SHA256SUMS.txt permite comprobar las copias recibidas.
+
+QUÉ INSTALAR
+
+• DLA-Dash-V10.1-web.zip contiene la carpeta pública dash/ lista para jugar
+  como invitado. Si la instalación actual es estática, usa esa carpeta.
+• DLA-Dash-V10.1-integracion.zip contiene fuentes, verificador, panel,
+  pruebas, migraciones de referencia y documentación privada. Mantén todo
+  este ZIP fuera del sitio. El laboratorio local utiliza usuarios ficticios.
+  No sustituye las cuentas, el panel de producción ni la base de datos de DLA.
+
+ANTES DE CAMBIAR NADA
+
+1. Identifica la ruta pública y el origen actuales, el valor de la etiqueta
+   dla-api en index.html, las adaptaciones locales, el proxy, la caché y
+   cualquier Service Worker que afecte a /dash/. Haz una copia recuperable
+   de la versión anterior, de la configuración y de los datos del servidor.
+   Prueba en preproducción. Evita mezclar archivos de distintas versiones.
+
+2. Si usas cuentas, una API o cambios propios, DETENTE antes de sustituir
+   la carpeta estática. El ZIP web viene con dla-api vacío. Conserva tu
+   integración y revisa en el ZIP privado integracion/README.md,
+   integracion/REQUISITOS_INTEGRACION_DLA.md y el contrato integracion/API.md.
+   Adapta y prueba primero el servidor, incluidas las compras y el verificador.
+   Los personajes 0 y 1 pasan a llamarse Dani y Leo. Mantén los IDs internos.
+   La propiedad y el equipamiento admiten 0–10 por personaje. Los trajes
+   6–10 se compran con monedas. Las fichas de cajas siguen limitadas a 1–5.
+   No ejecutes los SQL de SQLite sobre PostgreSQL ni sustituyas tu base real.
+
+   Para conservar la API, usa en el index.html FUENTE de la raíz privada
+   la ruta HTTPS de mismo origen ya configurada, con / inicial y final,
+   fuera de /dash/. Desde esa raíz ejecuta con Node.js 24
+       node qa/web.cjs
+   Usa entonces el web/dash/ generado en lugar de la copia estática enviada.
+   Vuelve a probar esa compilación. Cualquier cambio posterior a los archivos
+   con huella requiere regenerar la PWA. Desactiva reescrituras de HTML,
+   inyección de scripts y minificación automática en el alojamiento del juego.
+
+SUSTITUCIÓN Y PRUEBA
+
+3. Espera a que finalicen las partidas y cierra los clientes antiguos.
+   Sube la carpeta pública preparada a una ubicación temporal y haz el
+   cambio en bloque. Conserva dominio, protocolo HTTPS, puerto y ruta /dash/
+   para que el navegador recupere los datos del invitado. Debe quedar
+   /dash/index.html y /dash/sw.js, evitando /dash/dash/. Conserva las demás
+   rutas del sitio. Si la API estaba conectada, coordina ambos despliegues.
+
+4. Sirve los archivos con sus tipos MIME correspondientes y revalidación
+   de caché para las rutas estables, especialmente index.html y sw.js.
+   Invalida únicamente la caché del juego en el CDN si procede. No borres
+   el almacenamiento del usuario. Entra en /dash/, acepta la actualización
+   desde el menú y comprueba que aparece V10.1. Verifica una partida,
+   dos originales gratuitos, 20 trajes, inventario anterior, recarga y
+   modo sin conexión. Prueba Safari y Android reales. Si hay cuentas,
+   valida también la sesión, la recuperación y una compra con datos de prueba.
+
+SI HAY QUE VOLVER ATRÁS
+
+Detén nuevas escrituras. Conserva una copia del estado más reciente y
+restaura de forma coordinada archivos, configuración y servidor compatibles.
+Si hubo compras 6–10, concilia las operaciones antes de permitir escrituras
+de la versión anterior, que podría descartar esos trajes. No sobrescribas
+los saldos recientes con un respaldo antiguo. Consulta integracion/OPERACIONES.md.
+
+Las promociones reales y el ranking público requieren validación y autorización
+independientes. El ZIP no habilita esos servicios. El informe adjunto detalla
+las pruebas locales y los pasos que faltan en la instalación de destino.

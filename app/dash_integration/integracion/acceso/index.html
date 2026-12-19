@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><title>DLA Dash · Laboratorio privado</title><link rel="stylesheet" href="/acceso/acceso.css"><script defer src="/acceso/acceso.js"></script></head>
+<body><main><section class="brand"><img src="/dash/assets/title.svg" alt="DLA Dash"><p>V10 &nbsp; / &nbsp; LABORATORIO PRIVADO</p></section>
+<section class="desk"><small>SOLO EN ESTA COMPUTADORA</small><h1>Cuenta de prueba</h1>
+<p>Elige una identidad ficticia para probar la conexión con DLA. Todos los cupones son <strong>NO CANJEABLES</strong>.</p>
+<nav hidden id="current"></nav>
+<form id="test"><label for="as">Perfil</label><select id="as">
+<option value="player">Jugador registrado</option><option value="other">Segundo jugador</option>
+<option value="available">Cliente · cupón disponible</option><option value="redeemed">Cliente · cupón canjeado</option>
+<option value="admin">Administrador</option><option value="staff">Empleado autorizado</option><option value="staff2">Segundo empleado</option><option value="none">Usuario sin permisos</option></select>
+<label for="key">Clave temporal del laboratorio</label>
+<input type="password" id="key" placeholder="Se muestra al iniciar el laboratorio" required autocomplete="off" maxlength="128">
+<button>Entrar al perfil</button></form>
+<div class="or">O JUEGA SIN CUENTA</div>
+<button class="minor" id="guest">Invitado con progreso vinculable</button>
+<a href="/dash/" class="link">Solo en este navegador</a>
+<p id="message" role="status"></p>
+</section></main></body></html>

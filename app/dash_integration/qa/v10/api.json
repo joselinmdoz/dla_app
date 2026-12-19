@@ -1,0 +1,20 @@
+{
+  "time": "2026-12-18T02:44:00.625Z",
+  "sqlite": "memory",
+  "checks": [
+    "Sesiones aisladas, permisos, origen, CSRF, campos e identidad",
+    "Lectura en otro dispositivo, alias, escritura obsoleta, reintento y saldo insuficiente",
+    "Motor a 120 Hz, tiempo y controles, doble final y resultado declarado rechazado",
+    "Ranking local de resultados reproducidos, mapa y representación independientes",
+    "16 mapas y ambos personajes con una cuenta, estadísticas y récords",
+    "Apertura concurrente idempotente y entrega virtual contabilizada una vez",
+    "Persistencia de taller, vestuario y cobro único por operación",
+    "Carteras separadas y cupones inaccesibles a otro jugador",
+    "Vinculación de invitado único a cuenta vacía, sin elegibilidad retroactiva",
+    "Ficha V6 no competitiva, aislada del saldo y de un solo uso",
+    "Cierre de sesión por dispositivo y vencimiento",
+    "Límite por sesión",
+    "Adaptador externo simulado, permisos, segundo factor y caducidad",
+    "Adaptador de ejemplo por HTTP, continuidad de cuenta, revocación y rutas de ensayo bloqueadas"
+  ]
+}

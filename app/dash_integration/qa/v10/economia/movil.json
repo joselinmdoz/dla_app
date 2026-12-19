@@ -1,0 +1,136 @@
+{
+  "errors": [],
+  "sizes": [
+    {
+      "width": 390,
+      "height": 844,
+      "suit": [
+        0,
+        0
+      ],
+      "boxes": [
+        0,
+        0
+      ]
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "suit": [
+        0,
+        0
+      ],
+      "boxes": [
+        0,
+        0
+      ]
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "suit": [
+        0,
+        0
+      ],
+      "boxes": [
+        0,
+        0
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "suit": [
+        0,
+        0
+      ],
+      "boxes": [
+        0,
+        0
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "suit": [
+        0,
+        0
+      ],
+      "boxes": [
+        0,
+        0
+      ]
+    }
+  ],
+  "legacy": [
+    62800,
+    [
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        4
+      ]
+    ],
+    [
+      3,
+      4
+    ],
+    8,
+    6,
+    0
+  ],
+  "post": [
+    47845,
+    [
+      1,
+      2
+    ],
+    0,
+    0,
+    [
+      "Desbloqueada · Leo · Explorador · −10 fichas",
+      "Desbloqueada · Dani · Guajiro · −15.000 monedas · 3 sobrantes → +45 monedas",
+      "Desbloqueada · Dani · Élite · −6 tickets anteriores"
+    ]
+  ],
+  "drop": [
+    47945,
+    {
+      "amount": 1,
+      "coins": 100,
+      "tickets": 0,
+      "coupons": 0,
+      "drops": [
+        {
+          "hero": 0,
+          "id": 3,
+          "amount": 4,
+          "converted": 100
+        }
+      ]
+    },
+    "Dani · Aviador (Épica) · 4 repetidas → +100 monedas"
+  ],
+  "rollback": [
+    "storage",
+    "storage",
+    true
+  ],
+  "concurrentBox": [
+    {
+      "amount": 1,
+      "coins": 10,
+      "tickets": 0,
+      "coupons": 0,
+      "drops": []
+    },
+    "changed"
+  ],
+  "concurrentPurchase": [
+    "ok",
+    "changed"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "db": "memory",
+  "checks": [
+    "Compra concurrente única, coste íntegro, conversión de 3 fichas, método, revisión, canje exclusivo y saldo",
+    "Nombre ocupado, precio manipulado y saldo insuficiente sin cargos. Cambio válido con reintento único",
+    "Reintento de salida de la misma sesión, bloqueo entre dispositivos y reproducción de carrera de Leo con skin",
+    "Lote de fichas de skin ya adquirida, v10.1, recibo y libro consistentes. Reapertura y pago duplicado bloqueados",
+    "El historial no verificado nunca concede saldo ni altera la marca oficial"
+  ]
+}

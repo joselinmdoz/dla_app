@@ -1,0 +1,22 @@
+[
+  {
+    "name": "iPhone 13",
+    "version": "26.0",
+    "errors": [],
+    "purchases": [
+      "Dragón Imperial",
+      "Fénix"
+    ],
+    "racing": true
+  },
+  {
+    "name": "Pixel 7",
+    "version": "159.0.4402.55",
+    "errors": [],
+    "purchases": [
+      "Dragón Imperial",
+      "Fénix"
+    ],
+    "racing": true
+  }
+]

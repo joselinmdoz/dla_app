@@ -1,0 +1,10 @@
+{
+  "isolated": true,
+  "source": "HTTP + SQLite en memoria",
+  "checks": [
+    "Caja asociada a una partida elegible realmente reproducida por el servidor",
+    "Reintento simultáneo, emisión única NO CANJEABLE de 15×15×15, franja 99999 elegida solo en esta prueba",
+    "La revisión posterior y la pausa de la campaña no alteran el cupón ya emitido",
+    "Sin descuento al consultar, titular erróneo o falta de confirmación. Dos empleados simultáneos, un solo canje de ensayo y cartera actualizada"
+  ]
+}
