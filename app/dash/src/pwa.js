@@ -103,5 +103,6 @@
  }
  document.addEventListener('visibilitychange',checkUpdate);
  window.addEventListener('online',()=>{lastCheck=0;checkUpdate()});
+ setInterval(checkUpdate,15*60*1000);
  verify();connect()
 })();

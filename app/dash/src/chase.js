@@ -1,5 +1,5 @@
 'use strict';
-const boss=makeJefa(scene),bossShade=contact(track,0,0,1.73,1.19);
+const boss=makeJefa(scene,false),bossShade=contact(track,0,0,1.73,1.19);
 const prank=group(track),parcel=group(prank),sparkles=[];
 const reelSeen=new Set();
 let reel=0;
@@ -43,23 +43,36 @@ function footShadow(shadow,p,d){
  shadow.rotation.x=-PI/2+Math.atan(slope(d))
 }
 function showPursuit(t){
- const s=run,q=s.pursuit,p=boss.root,d=s.d,gap=q.gap;
+ const s=run,q=s.pursuit,p=boss.root,d=s.d;
  if(s.loss>0){showCapture(t);return}
- const weight=1-smoothAt(gap,3.7,6.7);
- if(weight<=0){
+ // Al arrancar, un breve pase por detrás del corredor, también al
+ // omitir la travesura. La cámara y el alcance siguen el hueco real.
+ const entrada=bruja92.activa?1-smoothAt(s.time,1.22,3.21):0;
+ const weight=1-smoothAt(q.gap,3.7,6.7);
+ if(weight<=0&&!entrada){
   bossShade.visible=p.visible=false;return
  }
  // Cámara detrás del dúo. La Jefa corre hacia el hombro que mira al interior de la calle.
- const u=d-gap,dir=direction(u),floor=rampFloor(q.x,u);
- p.visible=true;p.position.set(center(u)+q.x,levelAt(u)+floor,gap);
- const lean=clamp((s.x-q.x)*.6,-1,1);
- p.rotation.y=PI-Math.atan(dir)-lean*(.25+.29*q.reach);
- boss.pose(t,q.step,{run:1,sprint:clamp(1.4-q.elapsed),reach:q.reach,turn:-lean*.305,stern:.85,tilt:lean*.67,behind:true});
+ const x=bruja92.activa?bruja92.costado(s,entrada):q.x;
+ const gap=bruja92.activa?bruja92.distancia(q.gap,s.ride,entrada,t,x-s.x):q.gap;
+ const u=d-gap,dir=direction(u),floor=rampFloor(x,u);
+ p.visible=true;p.position.set(center(u)+x,levelAt(u)+floor,gap);
+ const lean=clamp((s.x-x)*.6,-1,1);
+ const close=1-smoothAt(gap,1.38,2.68);
+ const pull=lean*(.25+.29*q.reach);
+ p.rotation.set(-roadPitch(x,u),PI-Math.atan(dir)-pull,.03*lean*close,'YXZ');
+ boss.pose(t,q.step,{run:1,sprint:clamp(1.4-q.elapsed+.19*close),reach:q.reach,turn:-lean*(.305+.127*close),stern:.85,tilt:lean*.67,behind:true,deferArms:bruja92.activa});
+ // La mirada anticipa el intento, el pecho y la visera lo siguen.
+ boss.head.rotation.y-=lean*.11*close;
+ boss.head.rotation.x+=.037*close*sin(q.step-.68);
+ if(bruja92.activa)bruja92.carrera(t,s,lean);
  footShadow(bossShade,p.position,u);
+ if(!weight)return;
  const cam=camera.position;
  setStageCamera(cam.x,cam.y+weight*.74,cam.z+weight*1.49,center(d+9.2)+s.camX*.38,1.122+s.camY*.17+levelAt(d+9),-9.2,camera.fov)
 }
 function resetFaces(){
+ boss.root.rotation.set(0,0,0);
  for(const a of actors){
   const hat=a.parts.head.getObjectByName('gorra');
   if(hat){hat.position.y=a===actors[1]?.601:.526;hat.rotation.set(-.032,0,0)}
@@ -159,7 +172,7 @@ function reachShoulder(s,goal,strength,wrist=.453){
 function holdHero(hero,amount,q){
  if(amount<=0)return;
  const {head}=hero.parts;
- const point=selected?head.localToWorld(v(.573,.558,.1232)):head.userData.ear.localToWorld(v(.065,.036,.0096));
+ const point=selected?head.localToWorld(v(.573,.558,.1232)):head.userData.ear.localToWorld(v(.065,.036,.0019));
  const {palm,grip,f}=boss.arms[0],{rig,tips}=grip;
  palm.visible=amount<.29;rig.visible=!palm.visible;
  const orientation=head.getWorldQuaternion(new T.Quaternion());
@@ -171,7 +184,7 @@ function holdHero(hero,amount,q){
  q.contactSpan=thumb.distanceTo(index);
  q.contactError=thumb.lerp(index,.5).distanceTo(point)
 }
-const captureBeats=[[.49,'caught'],[.968,'gulp'],[1.263,'tick'],[1.606,'tock'],[1.959,'tick'],[2.316,'giggle']];
+const captureBeats=[[.49,'caught'],[.968,'gulp']];
 function showCapture(t){
  const s=run,q=s.pursuit,hero=actors[selected],p=boss.root,sec=s.loss;
  while((q.cueCursor||0)<captureBeats.length){
@@ -188,8 +201,9 @@ function showCapture(t){
  // entre ambos personajes. Terminan el giro en una misma superficie.
  const levelGap=abs(rampFloor(base-left,s.d)-rampFloor(base+right,s.d+.147));
  if(!high&&levelGap>.113)base=clamp(s.x,-.171,.175);
- const z=mix(min(5.45,q.gap),.613,approach)-.76*turn;
- const hx=mix(s.x,base-left,turn),bx=mix(high?clamp(s.x+.817,-3.83,3.83):s.x+.817,base+right,turn);
+ const z=mix(min(bruja92.activa?2.83:5.45,q.gap),.613,approach)-.76*turn;
+ const paso=bruja92.activa?.616*(1-approach):0;
+ const hx=mix(s.x,base-left,turn),bx=mix(high?clamp(s.x+.817+paso,-3.83,3.83):s.x+.817+paso,base+right,turn);
  const support=rampFloor(hx,s.d),h=mix(s.floor,support,settled);
  for(let a of items)if(a.d-s.d<4.7||a.key==='coin')a.o.visible=false;
  // En móvil las monedas se dibujan en lotes. Evitar que una moneda
@@ -202,7 +216,7 @@ function showCapture(t){
  catchPose(hero,sec,settled);
  avatarShade.position.set(hx,support+.065,0);
  p.visible=true;p.position.set(bx,rampFloor(bx,s.d-z)+levelAt(s.d-z),z);
- p.rotation.y=PI+(PI-.38)*turn+.71*(1-turn)*approach;
+ p.rotation.set(-roadPitch(bx,s.d-z)*(1-turn),PI+(PI-.38)*turn+.71*(1-turn)*approach,0,'YXZ');
  // Dos meneos del índice, una ceja levantada y una mirada de complicidad.
  // La pinza independiente sigue la oreja o la pluma en todo momento.
  const lecture=smoothAt(sec,.859,1.199)*(1-smoothAt(sec,2.091,2.426));
@@ -210,12 +224,19 @@ function showCapture(t){
  const wag=beat*cos((sec-1.278)*TAU/.351);
  const accents=bell((sec-1.291)/.086,0)+.84*bell((sec-1.986)/.098,0);
  const soften=smoothAt(sec,1.997,2.46),glance=smoothAt(sec,2.141,2.531);
- const stern=clamp(.642+.199*lecture+.131*accents-.566*soften);
+ const stern=clamp(.587+.262*lecture+.132*accents-.575*soften);
+ const chuckle=soften*sin((sec-2.308)*TAU/.158)*(1-smoothAt(sec,2.484,2.716));
+ const no=lecture*sin((sec-1.167)*TAU/.703);
  boss.pose(t,q.step+sec*16,{glance,lecture,accent:accents,run:1-turn,sprint:1-approach,reach:smoothAt(sec,.09,.48)*(1-settled),stern,win:.396*soften,turn:-.202*settled,look:settled,deferArms:true});
+ // Cargar el peso en una cadera antes del gesto. El contacto se vuelve
+ // a calcular después de la torsión del pecho para no tirar de la oreja.
+ boss.chest.rotation.z+=.047*lecture+.013*chuckle;
+ boss.chest.rotation.x+=.044*accents-.018*chuckle;
+ if(bruja92.activa)bruja92.descenso(t,sec);
  holdHero(hero,smoothAt(turn,.346,.965),q);
- boss.head.rotation.x+=.058*accents+.027*lecture-.114*glance;
- boss.head.rotation.y+=.055*wag+.406*glance;
- boss.head.rotation.z+=.053*wag-.132*glance;
+ boss.head.rotation.x+=.073*accents+.027*lecture-.107*glance+.029*chuckle;
+ boss.head.rotation.y+=.033*wag+.061*no+.406*glance;
+ boss.head.rotation.z+=.028*wag+.043*no-.132*glance;
  const free=boss.arms[1];
  free.u.rotation.z=mix(free.u.rotation.z,.98,settled);
  free.f.rotation.z=mix(free.f.rotation.z,-1.71,settled);
@@ -226,9 +247,11 @@ function showCapture(t){
  footShadow(bossShade,p.position,s.d-z);
  const w=smoothAt(sec,0,.823),cam=camera.position;
  const focus=smoothAt(sec,.743,1.32);
- const targetY=h+1.539+focus*(vertical?.096:.352)+.017*accents;
+ const encuadre=bruja92.activa&&!vertical?1:0;
+ const targetY=h+1.539+focus*(vertical?.096:.391)+.013*accents+encuadre*.104;
  const cameraX=base+(vertical&&selected?-.045*focus:0);
- setStageCamera(mix(cam.x,cameraX+.057,w),mix(cam.y,1.706+h+.253*focus,w),mix(cam.z,5.726-.854*focus,w),mix(center(s.d+9.2)+s.camX*.38,cameraX,w),mix(1.12+s.camY*.17+levelAt(s.d+9),targetY,w),-9.2*(1-w),mix(camera.fov,max(39-6*focus,2*Math.atan((1.78-(selected?.143:.343)*focus)/(camera.aspect*(5.726-.854*focus)))*180/PI),w))
+ const emphasis=vertical?0:smoothAt(sec,1.044,1.616)*(1-smoothAt(sec,2.142,2.669));
+ setStageCamera(mix(cam.x,cameraX+.057-.121*emphasis,w),mix(cam.y,1.706+h+.253*focus,w),mix(cam.z,5.726-.854*focus-.237*emphasis,w),mix(center(s.d+9.2)+s.camX*.38,cameraX,w),mix(1.12+s.camY*.17+levelAt(s.d+9),targetY,w),-9.2*(1-w),mix(camera.fov,max(39-6*focus+encuadre*(2.8+2.5*focus),2*Math.atan((1.78-(selected?.143:.343)*focus)/(camera.aspect*(5.726-.854*focus)))*180/PI),w))
 }
 function buildParcel(){
  if(parcel.children.length)return;
@@ -295,7 +318,7 @@ function carryParcel(a,t,wind,throwing){
 }
 function showReel(dt){
  const prev=reel,t=reel+=dt,a=actors[selected],p=boss.root;
- for(const [at,key] of [[.57,'toss'],[1.354,'boing'],[1.617,'gasp'],[2.23,'alert'],[2.87,'away']])if(prev<at&&t>=at)sound.cue(key);
+ for(const [at,key] of [[.57,'toss'],[1.354,'boing'],[2.23,'alert']])if(prev<at&&t>=at)sound.cue(key);
  if(t>=3.62){playFromReel();return}
  const launch=clamp((t-.55)/.814),bounce=clamp((t-1.364)/.752),spark=clamp((t-1.364)/.884);
  const shock=smoothAt(t,1.26,1.41)*(1-smoothAt(t,1.94,2.36));
@@ -335,9 +358,11 @@ function showReel(dt){
  // Seguir el vuelo del envío. El giro comienza en la mirada y termina
  // en el moño; la sorpresa queda legible de tres cuartos en pantalla estrecha.
  const trackBox=smoothAt(t,.61,1.239)*(1-smoothAt(t,1.885,2.429));
- boss.pose(t,t*15,{run:takeoff,shock,stern:alarm*(1-shock),turn:(-.369+.31*trackBox)*(1-go),look:1-trackBox,sprint:takeoff,reach:.55*takeoff});
+ const risita=bruja92.activa?smoothAt(t,2.543,2.86)*(1-smoothAt(t,3.13,3.45)):0;
+ boss.pose(t,t*15,{run:takeoff,shock,stern:alarm*(1-shock)*(1-risita),win:.69*risita,turn:(-.369+.31*trackBox)*(1-go),look:1-trackBox,sprint:takeoff,reach:.55*takeoff});
  boss.head.rotation.x-=.131*trackBox;
  boss.head.rotation.y+=.284*trackBox;
+ if(bruja92.activa)bruja92.intro(t);
  footShadow(bossShade,p.position,0);
  parcel.visible=bounce<.98;
  // Un arco hacia delante deja pasar la visera y las alas de los sombreros.
@@ -351,7 +376,7 @@ function showReel(dt){
   o.rotation.set(ang+spark*10,ang,spark*14);o.scale.y=.134*(1-spark)
  }
  const close=smoothAt(t,.61,1.316)*(1-smoothAt(t,2.254,2.956));
- const wide=vertical?max(7.45,4.364/camera.aspect):5.91;
+ const wide=(vertical?max(7.45,4.364/camera.aspect):5.91)+(bruja92.activa?(vertical?1.38:1.13)*smoothAt(t,1.96,2.571)*(1-dash):0);
  setStageCamera(-.375+.827*close,.985+.93*close+3.184*dash,wide-(vertical?.847:1.127)*close+1.52*dash,(vertical?-.061:.056)+(vertical?.116:.35)*close,1.535+.75*close-.43*dash,-.18-5.73*dash,40+dash*15);
 }
 

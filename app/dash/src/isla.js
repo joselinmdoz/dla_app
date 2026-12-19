@@ -7,8 +7,13 @@ c6Kit('pinar',(g,k)=>{
   rod(g,0x78402d,[x,.078,z],[x,h,z],.226,.08,7);
   for(let j=0;j<4;j++){
    const y=h*(.39+j*.164),w=h*(.257-j*.036);
-   const o=loft(g,[0x125741,0x0c7648,0x1f8a46,0x3e9c38][j],[[y,w*.78,w*.78],[y+.198,w,w],[y+.718,w*.73,w*.73],[y+h*.348,.02,.02]],7);
-   o.position.set(x,0,z);o.rotation.y=j*1.23
+   const offset=j*1.23+i*.47;
+   mesh(g,grid(12,2,(u,t,m,n)=>{
+    const a=u*TAU+offset,branch=m%2?.74:1.1;
+    const radius=w*[branch,.664,.018][n]*(1+.122*cos(a*3+i));
+    const lift=h*(.021*sin(4*a+i)+.048*(m%2))*(1-t);
+    return [x+radius*sin(a),y+lift+h*.313*t,z+radius*cos(a)]
+   }),[0x125741,0x0c7648,0x1f8a46,0x3e9c38][j])
   }
  }
  c6Fence(g,.817,1.307)
@@ -25,6 +30,8 @@ c6Kit('faro',(g,k)=>{
  cyl(g,0xffdb5c,0,12.673,0,1.235,1.238,1.617,12);
  for(let i=0;i<8;i++){
   const a=i*PI/4;
+  rod(g,0x263942,[1.764*sin(a),11.84,1.764*cos(a)],[1.764*sin(a),12.659,1.764*cos(a)],.037,.037,5);
+  rod(g,0x263942,[1.764*sin(a),12.653,1.764*cos(a)],[1.764*sin(a+PI/4),12.653,1.764*cos(a+PI/4)],.054,.054,5);
   rod(g,0x3f454c,[1.233*sin(a),11.832,1.233*cos(a)],[1.233*sin(a),13.528,1.233*cos(a)],.083)
  }
  cyl(g,0xca3021,0,14.072,0,.196,1.857,1.326,12);
@@ -41,6 +48,10 @@ function c6Pesquero(q,s,k){
   rod(g,wood,[0,2,-1.627],[0,3.936,-1.627],.056);
   for(let t of sides){
    rod(g,trim,[t*.859,.671,-2.069],[0,3.826,-1.627],.029);
+   for(let i=0;i<8;i++){
+    const a=i*PI/4,b=a+PI/4;
+    rod(g,i%2?ivory:0xf1351c,[t*.861,1.205+.255*sin(a),-1.406+.255*cos(a)],[t*.861,1.205+.255*sin(b),-1.406+.255*cos(b)],.068,.068,5)
+   }
    cyl(g,0x232437,t*1.019,.75,0,.357,.357,.197,10).rotation.z=PI/2;
    cyl(g,0x555360,t*1.127,.751,0,.174,.174,.044,10).rotation.z=PI/2
   }

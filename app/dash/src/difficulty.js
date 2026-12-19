@@ -12,14 +12,17 @@ function param(time,column){
  const i=grade(time),a=pacing[i],b=pacing[i+1];
  return mix(a[column],b[column],clamp((time-a[0])/(b[0]-a[0])))
 }
-// La progresión de puntos continúa tras ×57, la física se satura.
+// La Copa usa el mismo ritmo, mejoras base y puntuación por habilidad.
+let equalRace=false;
+function roadRank(){return equalRace?dashEconomy.standardRank:clamp(run?.startLevel||prefs.level||1,1,97)}
+function masteryPace(){return ease(clamp((roadRank()-57)/40))}
 function skillScore(s){return Math.floor(s.d+12*s.dodges+6*s.coins+35*s.boxes+3*s.clean)}
-function expertWeight(){return ease(clamp(((run?.startLevel||prefs.level||1)-30)/27))}
-function courseTime(t){return t+expertWeight()*(42+.42*t)}
+function expertWeight(){return ease(clamp((roadRank()-30)/27))}
+function courseTime(t){return t+expertWeight()*(42+.42*t)+masteryPace()*(19+.27*t)}
 function baseSpeed(t){
- const rank=min(57,max(1,run?.startLevel||prefs.level||1)),pace=param(t,1);
+ const rank=min(57,roadRank()),pace=param(t,1);
  return pace+(1-Math.exp(-(rank-1)/18))*(5.25-.177*(pace-13.4))
-  +expertWeight()*(3.25+7.92*(1-Math.exp(-t/119)))
+  +masteryPace()*(1.2+1.8*(1-Math.exp(-t/86)))+expertWeight()*(3.25+7.92*(1-Math.exp(-t/119)))
 }
 function travelSpeed(s){
  const boost=s.power.turbo>0?1.29:s.power.bike>0?1.25:1;
@@ -70,6 +73,7 @@ function placeRow(s,d,time,i){
  let stage=grade(pressure),u=routeOffset(d),near=u>=-15&&u<routeLen+22;
  // Tras la bifurcación, ambos recorridos tienen una salida a la vista.
  let action=i<6?['L','L','L','J','L','S'][i]:nextPattern(s,stage);
+ if(stage>=2&&action==='L'&&masteryPace()>0&&random()<.37*masteryPace())action='M';
  if(near)action='L';
  const giveBike=!near&&d>=s.nextBike&&!s.power.bike;
  const pothole=!near&&!giveBike&&d>=s.nextHole;
@@ -132,7 +136,7 @@ function placeRow(s,d,time,i){
   }
  }
  s.safe=safe;s.lastMove=move;
- let gap=max(.64,param(pressure,2)*(.964+.083*random())-.023*expertWeight());
+ let gap=max(.64,param(pressure,2)*(.964+.083*random())-.023*expertWeight()-.021*masteryPace());
  if(action==='X'||forced)gap+=.079;
  if(move==='J')gap=max(.874,gap);
  if(giveBike)gap=max(1.23,gap);

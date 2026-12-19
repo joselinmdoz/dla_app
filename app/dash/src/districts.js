@@ -1,6 +1,33 @@
 'use strict';
 // Piezas arquitectónicas. Las fachadas se orientan hacia +Z antes de situarlas en la calle.
-function arch(g,x,y,z,width,h,stone,inset){
+// Paños de cristal y medios puntos repartidos en las mismas mallas de fachada.
+// Las piezas planas comparten vértices del plano unitario y se funden con el lote.
+function cubPanel(g,c,x,y,z,w,h,angle=0){
+ const p=plane(g,c,x,y,z,w,h);
+ p.rotation.z=angle;
+ return p
+}
+function cubFan(g,x,y,z,r,k){
+ const glass=[0x519fb0,0xfcb242,0xeb6450,0xffda80,0x2b8496,0x71cbc0];
+ for(let j=0;j<7;j++){
+  const c=glass[(k+3*Math.abs(j-3)+j)%glass.length];
+  mesh(g,grid(1,1,(u,w)=>{
+   const a=(j+.036+.928*u)*PI/7,b=r*(.27+.69*w);
+   return [x+b*cos(a),y+b*sin(a),z]
+  }),c)
+ }
+ cubPanel(g,trim,x,y,z+.028,2*r,.071)
+}
+function cubTile(g,x,y,k){
+ const c=[0x27797d,0xaf5036,0x2c5978,0x9e4035,0x496e76][k%5];
+ for(const s of sides)box(g,c,x+.289*s,y,0,.05,.018,12.34);
+ for(let j=-7;j<=7;j++){
+  const z=j*.804;
+  mesh(g,grid(1,1,(u,t)=>[x+(u+t-1)*.244,y+.008,z+(u-t)*.372]),j%2?trim:c);
+  mesh(g,grid(1,1,(u,t)=>[x+(u+t-1)*.101,y+.012,z+(u-t)*.175]),j%2?c:trim)
+ }
+}
+function arch(g,x,y,z,width,h,stone,inset,glass=true){
  const a=width/2;
  for(let j=0;j<2;j++){
   let r=a-j*.153,depth=z+j*.083,c=j?inset:stone;
@@ -8,7 +35,17 @@ function arch(g,x,y,z,width,h,stone,inset){
   cyl(g,c,x,y+h,depth,r,r,.137,19).rotation.x=PI/2
  }
  for(let s of sides)box(g,stone,x+s*(a-.062),y+h-.074,z+.103,.334,.196,.224);
- box(g,stone,x,y+h+a-.117,z+.142,.211,.31,.14)
+ box(g,stone,x,y+h+a-.117,z+.142,.211,.31,.14);
+ if(glass&&width>1.04&&h>1.365){
+  const r=a-.154,k=Math.round(abs(x)*2+y*3+width*3);
+  cubFan(g,x,y+h,z+.164,r,k);
+  cubPanel(g,0x427886,x,y+h*.71,z+.158,1.88*r,h*.514);
+  for(const s of sides){
+   cubPanel(g,0x77a6a6,x+s*r*.48,y+h*.786,z+.165,r*.826,h*.26);
+   cubPanel(g,k%2?0x755249:0x306470,x+s*r*.48,y+h*.213,z+.165,r*.827,h*.344)
+  }
+  cubPanel(g,stone,x,y+h*.493,z+.172,.054,h*.986)
+ }
 }
 function tileRoof(g,h){
  for(let s of sides){

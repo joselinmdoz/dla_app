@@ -6,18 +6,18 @@ const workshopRules={
  shield:'Absorbe un solo choque. El efecto termina al recibirlo.',
  turbo:'Cruza obstáculos a un 29 % más de velocidad. El ritmo de la bici y el turbo no se suma.',
  double:'Duplica tus puntos durante unos segundos. Tu multiplicador permanente se conserva.',
- box:'Aumenta las monedas de cada premio. Los tickets conservan su valor y probabilidad.'
+ box:'Aumenta los premios de monedas. Las fichas y su conversión por duplicados mantienen su valor.'
 };
 function benefit(k,n){
  const es=x=>x.toLocaleString('es-ES',{maximumFractionDigits:2});
- if(k==='box')return n?'+'+n*12+' % de monedas':'Premio base';
+ if(k==='box')return n?'+'+Math.round(n*dashEconomy.bonus*100)+' % de monedas':'Premio base';
  return es(duration(k,n))+' s'+(k==='magnet'?' · '+es(magnetRange(n))+' m':'')
 }
 function tierBar(n){
  return '<div class="tierBar">'+Array.from({length:5},(_,i)=>'<i class="'+(i<n?'lit':'')+'"></i>').join('')+'</div>'
 }
 function accountBanner(message=''){
- return '<div class="account"><span>'+svg('coin')+'<b id="balance">'+fmt(prefs.coins)+'</b></span><strong aria-live="polite">'+(message||'Para Nico y Kiko en toda Cuba')+'</strong></div>'
+ return '<div class="account"><span>'+svg('coin')+'<b id="balance">'+fmt(prefs.coins)+'</b></span><strong aria-live="polite">'+(message||'Para Dani y Leo en toda Cuba')+'</strong></div>'
 }
 function workshop(message='',offset=0){
  reconcile();updateHome();

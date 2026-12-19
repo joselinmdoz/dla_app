@@ -330,7 +330,7 @@ function bike(g,city,region=city){
   soft(g,cargo,0,1.524,-.893,.783,.562,.567,.46);
   soft(g,cargo,0,1.809,-.893,.82,.113,.605,.381);
   box(g,0xffde61,0,1.719,-.894,.799,.032,.582);
-  for(let j of sides)badge(g,j*.397,1.501,-.893,.157).rotation.y=j*PI/2
+  for(let j of sides)badge(g,j*.397,1.501,-.893,.157,city===2?emblem:emblemInk).rotation.y=j*PI/2
  }
  batch(g);contact(g,0,0,1.62,2.934)
 }
@@ -372,6 +372,14 @@ function autoModel(g,id,region=0){
  soft(g,body,0,.651,0,2,.85,4.04,.386);
  windscreen(g,0,id%5,body);
  soft(g,ivory,0,1.846,-.07,1.718,.165,2.253,.43);
+ if(id%5===4||id%5===1&&region===0){
+  box(g,0x173242,0,1.938,.361,.566,.081,.279);
+  box(g,0xffc024,0,2.036,.352,.517,.17,.221);
+  for(let j=-2;j<=2;j++)cubPanel(g,0x162232,j*.086,2.038,.469,.047,.086);
+  for(const s of sides)for(let j=-5;j<=5;j++){
+   box(g,j%2?0x1a3440:ivory,s*1.03,.911,j*.137,.014,.098,.133)
+  }
+ }
  // Guardabarros continuos, nervio del capó y aletas traseras.
  const band=id%2?0x25495b:0xfff1c8;
  line(g,chrome,[[0,1.067,1.249],[0,1.088,1.563],[0,1.05,1.928],[0,.965,2.003]],.018,7,5);
@@ -407,6 +415,10 @@ function autoModel(g,id,region=0){
    cyl(g,ivory,1.063*s,.39,z,.281,.281,.041,18).rotation.z=PI/2;
    cyl(g,chrome,1.095*s,.39,z,.163,.163,.042,14).rotation.z=PI/2;
    ball(g,0x364750,1.11*s,.39,z,.018,.069,.069,8);
+   for(let i=0;i<5;i++){
+    const a=i*TAU/5;
+    box(g,0x6f8594,1.117*s,.39+.119*cos(a),z+.119*sin(a),.011,.048,.031).rotation.x=a
+   }
    ball(g,chrome,.718*s,.811,1.986*j,.194,.183,.126,15);
    ball(g,j>0?0xffdf86:0xfa2227,.718*s,.811,2.055*j,.147,.142,.101);
    if(j>0)ball(g,0xfffbd7,.701*s,.828,2.116,.111,.098,.044,10)

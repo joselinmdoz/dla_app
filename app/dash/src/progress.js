@@ -12,13 +12,13 @@ function newGoalStats(source){
  return obj
 }
 const upgradeIds=['bike','magnet','shield','turbo','double','box'];
-const upgradePrices=[500,1500,3500,7000,12500];
+const upgradePrices=dashEconomy.prices;
 const tiers=raw=>Object.fromEntries(upgradeIds.map(k=>[k,min(5,goalInt(raw?.[k]))]));
-const upgradeLevel=k=>prefs.upgrades[k]||0;
-const secondsPerLevel={bike:4,magnet:1,shield:.6,turbo:.32,double:1.4,box:0};
+const upgradeLevel=k=>equalRace?0:prefs.upgrades[k]||0;
+const secondsPerLevel=dashEconomy.seconds;
 function duration(k,n=upgradeLevel(k)){return Math.round((boosts[k][2]+secondsPerLevel[k]*n)*100)/100}
-function magnetRange(n=upgradeLevel('magnet')){return 8.21+n*.85}
-function prizeValue(v,n=upgradeLevel('box')){return Math.round(v*(1+.12*n))}
+function magnetRange(n=upgradeLevel('magnet')){return dashEconomy.range+n*dashEconomy.rangeAdd}
+function prizeValue(v,n=upgradeLevel('box')){return Math.round(v*(1+dashEconomy.bonus*n))}
 const prefs={...rewardState(),version:6,upgrades:tiers(),revision:0,quality:mobileDevice||innerWidth<768?1:2,music:45,fx:70,record:0,coins:0,mute:false,actor:0,city:0,
  level:1,legacy:0,migrated:0,stats:newGoalStats(),heroes:[newGoalStats(),newGoalStats()],done:[],active:[],carried:{},access:cityLevels.map(()=>true)};
 let persistent=true;
@@ -37,7 +37,12 @@ function readSave(k){
 let lastWrite=null;
 const cubaProfile=x=>x&&Array.isArray(x.done)&&Array.isArray(x.active)&&x.stats&&Array.isArray(x.heroes)&&validGoalNumber(x.coins);
 const validV5=x=>cubaProfile(x)&&x.version===5&&upgradeIds.every(k=>Number.isInteger(x.upgrades?.[k])&&x.upgrades[k]>=0&&x.upgrades[k]<=5);
-const validV6=x=>cubaProfile(x)&&x.version===6&&[x.earned,x.opened,x.tickets].every(n=>Number.isSafeInteger(n)&&n>=0)&&x.opened<=x.earned&&Array.isArray(x.owned)&&Array.isArray(x.equipped)&&upgradeIds.every(k=>Number.isInteger(x.upgrades?.[k])&&x.upgrades[k]>=0&&x.upgrades[k]<=5);
+// V10 amplía el libro de Cuba. La ausencia de fragments identifica el formato
+// anterior. Si falta parte de una matriz nueva, se intenta leer la copia.
+const fragmentBook=x=>x.fragments===undefined||(Array.isArray(x.fragments)&&x.fragments.length===2&&
+ x.fragments.every(row=>Array.isArray(row)&&row.length===dashEconomy.fragmentSlots&&
+  row.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=dashEconomy.skins[i])));
+const validV6=x=>cubaProfile(x)&&x.version===6&&[x.earned,x.opened,x.tickets].every(n=>Number.isSafeInteger(n)&&n>=0)&&x.opened<=x.earned&&Array.isArray(x.owned)&&Array.isArray(x.equipped)&&fragmentBook(x)&&upgradeIds.every(k=>Number.isInteger(x.upgrades?.[k])&&x.upgrades[k]>=0&&x.upgrades[k]<=5);
 function currentProfile(){
  const a=readSave(keyName);
  if(validV6(a))return a;
@@ -72,6 +77,7 @@ function reconcile(){
 function storePrefs(sale=false){
  if(globalThis.dashAccount?.active){globalThis.dashAccount.schedule();return true}
  try{
+  if(sale&&currentProfile()?.stamp!==lastWrite?.stamp)return false;
   if(!sale){
    reconcile();
    if(persistent&&lastWrite&&JSON.stringify(prefs)===JSON.stringify(lastWrite)&&localStorage.getItem(keyName)===JSON.stringify(lastWrite))return true
@@ -137,7 +143,7 @@ function activeMissions(){
   const best=Math.floor(slot.best+1e-7);
   const value=live||m.scope==='total'?Math.floor(slot.value+1e-7):best;
   let label=m.label;
-  if(m.pair&&slot.mask&&slot.mask!==3)label+=' · Falta '+(slot.mask===1?'Kiko':'Nico');
+  if(m.pair&&slot.mask&&slot.mask!==3)label+=' · Falta '+(slot.mask===1?'Leo':'Dani');
   if((m.scope==='total'||live)&&slot.parts.length){
    const parts={trios:['Escudos','imanes','dobles'],balanceRun:['Izq.','centro','der.'],balancedCoins:['Izq.','centro','der.'],steps:['Saltos','deslizamientos']}[m.metric];
    const distinct={kinds:['escudo','imán','doble','turbo','bici'],tripleJump:['auto','moto','bache']}[m.metric];
@@ -210,7 +216,7 @@ function loadProgress(){
  }
  renewRights();openMissions();
  if(available(src?.city))prefs.city=src.city;
- if(src&&!live)storePrefs()
+ if(src&&(!live||live.fragments===undefined))storePrefs()
 }
 loadProgress();
 

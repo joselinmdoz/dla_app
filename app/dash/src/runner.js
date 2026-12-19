@@ -140,7 +140,8 @@ function placeRamp(b){
  g.computeVertexNormals();g.computeBoundingSphere()
 }
 function dropRoute(b){track.remove(b.o);b.geometry?.dispose()}
-function resetRun(n){
+function resetRun(n,equal=false){
+ equalRace=equal===true;
  for(const {instances} of coinParts)instances.visible=false;
  for(let a of items)retire(a);
  for(let b of branches)dropRoute(b);
@@ -154,9 +155,9 @@ function resetRun(n){
   }
   releasePrototypes(oldProps)
  }
- run={scenery:n>>>0,rows:[],pattern:"",lastMove:"",brake:0,pitIndex:1,bikeIndex:n%3,nextBike:101,nextHole:68,powerDue:0,nextPower:5.6,powerIndex:0,dodges:0,clean:0,streak:0,powers:0,boxes:0,grade:0,d:0,time:0,next:30,index:0,safe:0,routeNext:0,branch:-1,lastRoute:-1,altitude:0,floor:0,grounded:true,edgeTime:0,jumpBuffer:0,lane:0,x:0,y:0,vy:0,slide:0,duck:0,phase:0,bank:0,land:0,camX:0,camY:0,
+ run={equal:equalRace,scenery:n>>>0,rows:[],pattern:"",lastMove:"",brake:0,pitIndex:1,bikeIndex:n%3,nextBike:101,nextHole:68,powerDue:0,nextPower:5.6,powerIndex:0,dodges:0,clean:0,streak:0,powers:0,boxes:0,grade:0,d:0,time:0,next:30,index:0,safe:0,routeNext:0,branch:-1,lastRoute:-1,altitude:0,floor:0,grounded:true,edgeTime:0,jumpBuffer:0,lane:0,x:0,y:0,vy:0,slide:0,duck:0,phase:0,bank:0,land:0,camX:0,camY:0,
   power:{shield:0,turbo:0,magnet:0,double:0,box:0,bike:0},coins:0,score:0,chain:0,grace:0,stun:0,pick:0,tip:'',tipTime:0,area:prefs.city,zoneTime:1.72,loss:0,newBest:false,recordShown:false,collect:0};
- for(let i=0;i<7;i++)spawn('coin',0,6+i*2.5,.977);
+ for(let i=0;i<7;i++)spawn('coin',i<3?0:-1,i<3?6+i*2.5:17+(i-3)*3.4,.977);
  beginProgress();if(typeof resetPursuit==='function')resetPursuit(run);resetBike();layout()
 }
 function launchJump(s){

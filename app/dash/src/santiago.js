@@ -23,6 +23,8 @@ function stgoGallery(g,id){
   else{
    box(g,stgoStone,x,1.945,.078,1.83,2.54,.19);
    box(g,iron,x,1.96,.183,1.61,2.28,.11);
+   cubPanel(g,0x315464,x,2.154,.249,1.57,1.651);
+   cubPanel(g,0x75b29d,x,2.915,.254,1.57,.337);
    for(let a=-3;a<=3;a++)box(g,timber,x+.196*a,1.96,.26,.066,2.28,.08);
    for(let s of sides)box(g,trim,x,1.954+s*.73,.299,1.66,.079,.056)
   }
@@ -49,6 +51,7 @@ function stgoGallery(g,id){
    }
    if(loggia){
     box(g,timber,xx,y+1.65,1.353,.174,3.44,.181);
+    for(let a=-3;a<=3;a++)cubPanel(g,a%2?trim:0xe4a343,x+.281*a,y+2.968,1.418,.228,.228,.7854);
     for(let s of sides)rod(g,timber,[xx,y+2.45,1.35],[xx+s*.657,y+3.12,1.35],.082)
    }
    if(id%3===1&&k%2===0){

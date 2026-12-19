@@ -49,10 +49,22 @@ function label(p,text,x,y,z,w,h,bg='#093f57',fg='#fff8e9'){
 }
 function paving(street){
  const t=texture(1024,1024,c=>{
-  let r=seed(234),row=street?32:16,w=street?64:128,h=1024/row;
+  let r=seed(234),row=street?34:16,w=street?1024/17:128,h=1024/row;
   c.fillStyle=street?'#847f86':'#ab785f';c.fillRect(0,0,1024,1024);
   for(let y=0;y<row;y++)for(let i=-1;i<1024/w;i++){
    let x=(i+(y%2)*.5)*w,b=y*h;
+   // Juntas continuas al repetirse la textura, con caras de piedra irregulares.
+   if(street){
+    const offset=j=>4.1*sin(TAU*(j*6/17+y*.632));
+    const left=x+offset(i),dw=w+offset(i+1)-offset(i),corner=3+r()*5;
+    c.fillStyle='#d5c4b5';c.beginPath();c.roundRect(left,b,dw-1.5,h-1.2,corner);c.fill();
+    const light=60+r()*10,tone=24+r()*8,sat=10+r()*8;
+    const shine=c.createLinearGradient(left,b,left+1.5,b+h);
+    shine.addColorStop(0,'hsl('+tone+' '+sat+'% '+(light+3)+'%)');
+    shine.addColorStop(1,'hsl('+tone+' '+sat+'% '+(light-4)+'%)');
+    c.fillStyle=shine;c.beginPath();c.roundRect(left+.9,b+2.2,dw-2.6,h-4.1,corner);c.fill();
+    continue
+   }
    c.fillStyle=street?'#d6c5b3':'#fff3c8';c.beginPath();c.roundRect(x,b,w-1,h-1,street?4:2);c.fill();
    c.fillStyle='hsl('+(street?24+r()*7:18+r()*19)+' '+(street?10+r()*9:52+r()*18)+'% '+((street?58:67)+r()*12)+'%)';
    c.beginPath();c.roundRect(x+1,b+1.65,w-2,h-3,street?4:2);c.fill()
@@ -151,7 +163,7 @@ function palm(p,x,z,k=1,rot=0){
    let t=j/17;
    rod(g,j%3?0x975439:0xb97643,[t*t*.806,t*5,0],[(t+1/17)**2*.806,(t+1/17)*5+.04,0],.262-.112*t,.214-.102*t,9)
   }
-  for(let j=0;j<6;j++)ball(g,0x84501b,.76+sin(j)*.25,4.86+.074*cos(j),cos(j)*.25,.193,.218,.173,9);
+  for(let j=0;j<6;j++)ball(g,[0x834322,0xac6a26,0x885323][j%3],.76+sin(j)*.25,4.86+.074*cos(j),cos(j)*.25,.193,.218,.173,7);
   batch(g);
   const crown=group(g,.806,5,0),r=seed(218);
   for(let j=0;j<15;j++){
@@ -159,11 +171,20 @@ function palm(p,x,z,k=1,rot=0){
    const at=(t,d)=>[sin(a)*(l*t+.44*abs(d))+d*cos(a),rise*sin(2.41*t)-(1.89-.084*j)*t*t-.56*abs(d),cos(a)*(l*t+.44*abs(d))-d*sin(a)];
    let color=leaves[(j*3+1)%5];
    for(let s of sides){
-    mesh(crown,grid(mobileDevice?24:42,1,(t,u,i)=>at(t,s*(.012+sqrt(sin(t*PI))*.466*(i%3===1?.411+r()*.33:1))*u)),color)
+    mesh(crown,grid(mobileDevice?21:33,1,(t,u,i)=>at(t,s*(.012+sqrt(sin(t*PI))*.466*(i%3===1?.411+r()*.33:1))*u)),color)
    }
-   line(crown,0x84a929,[0,.24,.5,.75,1].map(t=>at(t,0)),.025,mobileDevice?6:9,mobileDevice?3:4)
+   // Nervadura de dos caras, con menos triángulos que un tubo subpíxel.
+   mesh(crown,grid(6,1,(t,u)=>{
+    const [x,y,z]=at(t,(u-.5)*.059*(1-.8*t));
+    return [x,y+.032,z]
+   }),0x92bd2f)
   }
-  batch(crown);crown.name='fronds'
+  const palmMesh=batch(crown),{position,color}=palmMesh.geometry.attributes;
+  for(let i=0;i<position.count;i++){
+   const light=clamp(.77+.26*position.getY(i)+.047*position.getX(i),.51,1.09);
+   color.setXYZ(i,color.getX(i)*light,color.getY(i)*light,color.getZ(i)*light)
+  }
+  crown.name='fronds'
  },x,0,z,rot,k);
  return trunk
 }

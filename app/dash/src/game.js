@@ -12,7 +12,7 @@ Object.assign(paths,{
  shrink:'M10 10H3V7.4h4.4V3H10zm4 0V3h2.6v4.4H21V10zM10 14v7H7.4v-4.4H3V14zm4 0h7v2.6h-4.4V21H14z'
 });
 selected=prefs.actor===1?1:0;
-const names=['NICO','KIKO'],ui=$('ui');
+const names=['DANI','LEO'],ui=$('ui');
 ui.innerHTML=`
 <section class="screen" id="home">
  <div class="top">
@@ -42,11 +42,26 @@ let welcomeAge=0;
 let mode='home',dialog='',turn=0,homeTime=.56,lastStamp=0,clockGame=0;
 const podium=plaza.getObjectByName('podium');
 function modeTo(m){mode=m;document.body.dataset.mode=m}
+// Resolución interna adaptativa. Se mantienen coordenadas CSS y pasos físicos.
+let rasterStep=0,rasterTime=0,rasterFrames=0,fastWindows=0;
+function adaptRaster(dt){
+ if(!mobileDevice||!prefs.quality||mode!=='run'||run.time<2||dt<=0){
+  rasterTime=rasterFrames=fastWindows=0;return
+ }
+ rasterTime+=dt;rasterFrames++;
+ if(rasterTime<2.4)return;
+ const ms=rasterTime*1000/rasterFrames,prior=rasterStep;
+ rasterTime=rasterFrames=0;
+ fastWindows=ms<19?fastWindows+1:0;
+ if(ms>34)rasterStep=min(2,rasterStep+1);
+ else if(fastWindows>=3){rasterStep=max(0,rasterStep-1);fastWindows=0}
+ if(prior!==rasterStep)configure()
+}
 function configure(){
  lastMirror=-2;
  let q=prefs.quality;
  const pixels=mobileDevice?[460000,745000,1200000]:[850000,1550000,2880000];
- renderer.setPixelRatio(min(devicePixelRatio,(mobileDevice?[1.02,1.47,1.94]:[.85,1.12,1.65])[q],Math.sqrt(pixels[q]/(width*height))));
+ renderer.setPixelRatio((mobileDevice&&mode!=='home'&&q?[1,.88,.78][rasterStep]:1)*min(devicePixelRatio,(mobileDevice?[1.02,1.47,1.94]:[.85,1.12,1.65])[q],Math.sqrt(pixels[q]/(width*height))));
  renderer.shadowMap.enabled=q>0;
  const shadow=sun.shadow,res=mobileDevice?(q===2?1024:512):q===2?2048:1024;
  if(shadow.mapSize.x!==res){shadow.mapSize.set(res,res);if(shadow.map){shadow.map.dispose();shadow.map=null}}
@@ -78,18 +93,19 @@ function closeCard(){
  document.body.removeAttribute('data-studio');
  $('veil').classList.remove('open');dialog=''}
 function toHome(){
+ equalRace=false;
  welcomeAge=0;
  closeCard();modeTo('home');if(typeof resetBike==='function')resetBike();resetFaces();boss.root.visible=prank.visible=bossShade.visible=false;$('party').replaceChildren();track.visible=false;plaza.visible=true;
  wearSkin(selected,prefs.equipped[selected]);lighting(true);configure();layoutMenu();
  ocean.position.y=-.54;seaMat.uniforms.shift.value=0;seaMat.uniforms.coast.value=0;
 }
-function startGame(n=Math.floor(Math.random()*2147483647),intro=false,authorized=false){
- if(dashAccount.active&&!authorized){dashAccount.start(intro);return}
+function startGame(n=Math.floor(Math.random()*2147483647),intro=false,authorized=false,equal=false){
+ if(dashAccount.active&&!authorized){dashAccount.start(intro,equal);return}
  if(!available(prefs.city))return;
  
  closeCard();wearSkin(selected,prefs.equipped[selected]);modeTo('run');resetFaces();clockGame=0;
  camera.clearViewOffset();$('party').replaceChildren();track.visible=true;plaza.visible=false;
- lighting(false);configure();resetRun(n);if(intro)beginReel();else {sound.cue('start');raceEvent('start')}draw(0);lastStamp=performance.now()
+ lighting(false);resetRun(n,equal);bruja92.preparar();configure();if(intro)beginReel();else {sound.cue('start');raceEvent('start')}draw(0);lastStamp=performance.now()
 }
 function openCard(key,title,content){
  dialog=key;$('card').dataset.page=key;$('card').innerHTML='<h1>'+title+'</h1>'+content;
@@ -104,30 +120,30 @@ function pauseGame(){
 function resumeGame(){closeCard();modeTo('run');lastStamp=performance.now()}
 function finish(){
  if(mode!=='hit')return;
- modeTo('end');raceEvent('finish');sound.cue(run.newBest?'record':'end');
+ equalRace=false;modeTo('end');raceEvent('finish');sound.cue(run.newBest?'record':'end');
  if(dashAccount.active){dashAccount.finish(false);return}
  resultCard()
 }
 function settings(){
- openCard('settings','Ajustes','<span class="tiny">DLA Dash V7 · Calidad gráfica</span><div class="choice">'+['Ligera','Media','Alta'].map((s,i)=>'<button class="'+(prefs.quality===i?'on':'')+'" id="q'+i+'">'+s+'</button>').join('')+'</div>'+
+ openCard('settings','Ajustes','<span class="tiny">DLA Dash V10.1 · Calidad gráfica</span><div class="choice">'+['Ligera','Media','Alta'].map((s,i)=>'<button class="'+(prefs.quality===i?'on':'')+'" id="q'+i+'">'+s+'</button>').join('')+'</div>'+
  ['music','fx'].map((key,i)=>'<label class="row">'+(i?'Efectos':'Música')+'<input type="range" id="'+key+'" min="0" max="100" value="'+prefs[key]+'"></label>').join('')+
- (mode==='home'?btn('replay','Ver la travesura de '+(selected?'Kiko':'Nico')):'')+
+ (mode==='home'?btn('replay','Ver la travesura de '+(selected?'Leo':'Dani')):'')+
  btn('muteSet',prefs.mute?'Activar sonido':'Silenciar')+(!persistent?'<p>El navegador ha bloqueado el guardado local.</p>':'')+btn('back','Listo',true))
 }
 function help(){
- let detail=['Atrae monedas a distancia.','Acelera y atraviesa obstáculos.','Absorbe un golpe.','Duplica los puntos.','Guarda la caja y ábrela tras la carrera para recibir monedas o tickets de vestuario.','Pedalea '+duration('bike')+' s un 25 % más rápido. Agáchate con ↓ y salta con ↑. No protege de los golpes.'];
+ let detail=['Atrae monedas a distancia.','Acelera y atraviesa obstáculos.','Absorbe un golpe.','Duplica los puntos.','Guarda la caja y ábrela tras la carrera para recibir monedas o fichas de vestuario.','Pedalea '+duration('bike')+' s un 25 % más rápido. Agáchate con ↓ y salta con ↑. No protege de los golpes.'];
  openCard('help','Cómo jugar','<p>Usa las flechas o WASD. Espacio salta y Escape pausa. También puedes deslizar el dedo en las cuatro direcciones.</p><div class="stats"><div>← →<small>Carril</small></div><div>↑ Espacio<small>Salto</small></div><div>↓<small>Deslizar</small></div><div>Esc<small>Pausa</small></div></div><p>Salta vallas, cajas y barriles. Deslízate bajo los arcos de rayas. Esquiva los puestos. Para saltar un coche o una moto, calcula el salto para pasar por encima en su punto más alto. Los faros encendidos indican tráfico de frente. Puedes saltar desde las rampas y cambiar de carril en el aire. Para ir de la turquesa a la azul, salta y desliza dos veces a la izquierda.</p>'+
  Object.keys(boosts).map((k,i)=>'<div class="help">'+pic(k)+'<span><b>'+boosts[k][0]+'</b> · '+detail[i]+'</span></div>').join('')+
- '<p>Los baches frenan y acercan a La Jefa. Firulais persigue las bicis por diversión. Un choque frontal sin protección termina la carrera.</p><p>Completa tres misiones para subir tu multiplicador permanente. Aumentan los puntos y el ritmo inicial. Cada 25 monedas seguidas ganas una bonificación. El potenciador morado duplica los puntos durante unos segundos.</p><p>Abre los envíos de tus carreras en Cajas. Usa los tickets para equipar nuevas apariencias. En el Ranking de Cuba puedes elegir un alias y una provincia. Las marcas locales se guardan en el navegador. El ensayo de cuentas usa carreras verificadas.</p>'+btn('back','Entendido',true))
+ '<p>Los baches frenan y acercan a La Jefa. Firulais persigue las bicis por diversión. Un choque frontal sin protección termina la carrera.</p><p>Completa tres misiones para subir tu multiplicador permanente. Aumentan los puntos y el ritmo inicial. Cada 25 monedas seguidas ganas una bonificación. El potenciador morado duplica los puntos durante unos segundos.</p><p>Abre los envíos de tus carreras en Cajas. Puedes comprar cualquier skin con monedas. Los diseños clásicos también admiten fichas específicas. En el Ranking de Cuba puedes elegir un alias y una provincia. Las marcas locales se guardan en el navegador. El ensayo de cuentas usa carreras verificadas.</p>'+btn('back','Entendido',true))
 }
 function back(){
- if(mode==='end'&&['wallet','account'].includes(dialog)){resultCard();return}
+ if(mode==='end'&&['wallet','account','sharing'].includes(dialog)){resultCard();return}
  if(dialog==='boxes'||dialog==='skins'){
   closeCard();
   if(mode==='end'){draw(0);resultCard()}else layoutMenu();
   return
  }
- if(dialog==='profile'){showRanking();return}
+ if(dialog==='profile'){if($('omitProfile'))closeCard();else showRanking();return}
  if(mode==='pause')pauseGame();else closeCard()}
 function mute(){prefs.mute=!prefs.mute;sound.vol();configure();storePrefs();if(dialog==='settings')settings()}
 $('play').addEventListener('pointerdown',e=>{
@@ -142,7 +158,7 @@ ui.addEventListener('click',e=>{
  if(dashAccount.button(id))return;
  if(collectionButton(id)||competitionButton(id)||workshopButton(id)||passportButton(id))return;
  if(/^q[0-2]$/.test(id)){prefs.quality=+id[1];storePrefs();configure();settings();return}
- const handlers={play:()=>openRun(),retry:()=>startGame(),skipScene,replay:()=>openRun(true),share:shareLink,copyGame,full:toggleView,prev:switchHero,next:switchHero,settings,settings2:settings,help,help2:help,pause:pauseGame,resume:resumeGame,audio:mute,muteSet:mute,back,exit:toHome};
+ const handlers={play:()=>openRun(),retry:()=>startGame(undefined,false,false,!!run?.equal),skipScene,replay:()=>openRun(true),share:shareLink,copyGame,full:toggleView,prev:switchHero,next:switchHero,settings,settings2:settings,help,help2:help,pause:pauseGame,resume:resumeGame,audio:mute,muteSet:mute,back,exit:toHome};
  handlers[id]?.()
 });
 ui.addEventListener('input',e=>{if(e.target.type==='range'){prefs[e.target.id]=+e.target.value;prefs.mute=false;sound.vol();storePrefs();configure();$('muteSet').textContent='Silenciar'}});
@@ -165,7 +181,7 @@ window.addEventListener('keydown',e=>{
   else if(mode==='pause')resumeGame();else if(mode==='run')pauseGame();else if(mode==='end')toHome()
  }else if(mode==='run'&&keys[k])inputAction(keys[k]);
  else if((mode==='home'&&!dialog)||(mode==='end'&&dialog==='end')){
-  if(k==='Space'||k==='Enter'){if(mode==='home')openRun();else startGame()}else if(mode==='home'&&typeof keys[k]==='number')switchHero()
+  if(k==='Space'||k==='Enter'){if(mode==='home')openRun();else startGame(undefined,false,false,!!run?.equal)}else if(mode==='home'&&typeof keys[k]==='number')switchHero()
  }
 });
 let touch;
@@ -189,7 +205,7 @@ window.addEventListener('resize',()=>{configure();if(mode==='home')layoutMenu();
 platformEvents();
 function setText(k,x){const p=$(k);if(p.textContent!==x)p.textContent=x}
 function hud(){
- setText('cash',fmt(run.coins));setText('score',fmt(run.score));setText('multi','×'+(prefs.level||1));
+ setText('cash',fmt(run.coins));setText('score',fmt(run.equal?skillScore(run):run.score));setText('multi',run.equal?'COPA':'×'+(prefs.level||1));
  setText('meters',fmt(run.d)+' m  ·  '+(run.zone||districts[run.area]));
  setText('banner',run.zoneTime>0&&run.awardTime<=run.time?(run.d<40?districts[run.area]:run.zone||districts[run.area]).toUpperCase():'');
  setText('pace',timeLabel(run.time));showNotice();
@@ -217,11 +233,12 @@ function draw(dt){
 }
 function frame(stamp){
  // Ahorrar energía en la portada. Los gestos de carrera siempre se muestrean a cada refresco.
- if(mobileDevice&&mode==='home'&&turn<=0&&dialog!=='boxes'&&stamp-lastStamp<31){
+ if(mobileDevice&&mode==='home'&&turn<=0&&dialog!=='boxes'&&stamp-lastStamp<(dialog&&dialog!=='skins'?75:31)){
   requestAnimationFrame(frame);return
  }
  const dt=clamp((stamp-lastStamp)/1000,0,.1);lastStamp=stamp;
  if(!document.hidden){
+  adaptRaster(dt);
   if(dialog==='boxes')draw(dt);
   else if(mode!=='pause'&&mode!=='end'){
    if(mode!=='intro')simulateClock(dt);

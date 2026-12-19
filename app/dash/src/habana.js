@@ -62,18 +62,88 @@ function habanaAsphalt(){
  return t
 }
 const habanaSurfaces=[.95,.54,.18,0,.06,.7,.83,1,.93];
+// Un valor negativo indica tierra compactada, cero es adoquín, positivo es asfalto.
+// El índice es el id geográfico, sin depender del orden aleatorio en otra vuelta.
+const cubPavement=[
+ habanaSurfaces,
+ [0,.03,.11,-.76,-.35,-.92,.18,0,.31,.51],
+ [.08,0,-.34,.12,.78,.39,.04,.54],
+ [.55,.05,.23,.46,.92,.17,.74,.99,.59],
+ [-.44,-.86,.05,.87,-.24,-.65,-.93,-.22],
+ [.13,-.53,-.86,.37,.68,-1,.96,-.59],
+ [.64,.21,.87,-.84,-.27,.73,.95,-.62],
+ [.91,.08,.21,.61,1,-.48,.79,.56],
+ [.68,.88,.4,.03,.23,.95,.99,.78],
+ [.05,.15,.63,-.63,.22,0,1,.87],
+ [.14,.56,.98,.69,.83,-.79,.05,.24],
+ [.44,.09,.21,.99,-.44,-.92,.72,.13],
+ [-.16,.14,.03,.29,-.57,.34,.95,-.81],
+ [.09,.23,.04,.13,.77,.92,-.71,-.94],
+ [-.37,.46,.8,-.85,.91,.1,.39,-.49],
+ [.31,.59,-.23,.77,-.81,.62,.94,-.15]
+];
+function cubTierra(){
+ const tex=texture(512,512,(ctx,w,h)=>{
+  const r=seed(76543),p=ctx.createImageData(w,h);
+  for(let x=0;x<w;x++){
+   const u=x/w,groove=Math.cos((6*u-.5)*TAU),edge=Math.pow(2*u-1,4);
+   for(let y=0;y<h;y++){
+    const i=(x+y*w)*4,a=TAU*y/h;
+    const light=14*groove-39*edge+8*cos(6*a+x*.18)+6*sin(a+x*.04)+36*(r()-.5);
+    p.data[i]=194+light;p.data[i+1]=130+light;p.data[i+2]=83+light;p.data[i+3]=255
+   }
+  }
+  ctx.putImageData(p,0,0);
+  for(let i=0;i<1521;i++){
+   const x=r()*w,y=r()*h,rad=.35+r()*1.65;
+   ctx.fillStyle='#78412b80';ctx.fillRect(x,y,rad,rad*.85);
+   ctx.fillStyle='#ffd99492';ctx.fillRect(x,y-.4,rad,.9)
+  }
+  for(const x of [171,341])for(let y=31;y<h;y+=128){
+   ctx.fillStyle='#fff3c8b8';ctx.fillRect(x-2,y,4,60)
+  }
+ });
+ tex.wrapS=tex.wrapT=T.RepeatWrapping;
+ return tex
+}
 let habanaPaving;
+function cubAtmosphere(d,n,ahead){
+ if(!habanaPaving)habanaRoad(d);
+ const road=cubPavement[run.area],at=roadMesh.userData.at??d;
+ const weights=habanaPaving.hWeights.value,steps=habanaPaving.hSteps.value;
+ let last=segments.get(n-1).zone,i=1;
+ weights.setScalar(road[last]);steps.setScalar(999);
+ for(let block=n;block<=n+ahead&&i<4;block++){
+  const id=segments.get(block).zone;
+  if(id===last)continue;
+  steps.setComponent(i-1,block*12-6-at);
+  weights.setComponent(i++,road[id]);
+  last=id
+ }
+ // Ciclos de luz largos para que una transición de tramo no produzca parpadeos.
+ const phase=run.area*2.39+d*TAU/(1152+run.area*19);
+ const dusk=[0,.18,.78,.47,.26,.37,.64,.38,.22,.66,.28,.72,.34,.52,.35,.19][run.area];
+ const warm=dusk*pow(.5+.5*cos(phase),2);
+ sky.material.uniforms.sunset.value=.025+warm;
+ sun.color.set(0xffefce).lerp(cubEvening,warm);
+ hemi.color.set(0xe9f6ff).lerp(cubAmbient,warm);
+ scene.fog.color.set(0xabe7ff).lerp(cubHaze,warm)
+}
+const cubEvening=new T.Color(0xffab69),cubAmbient=new T.Color(0xffd2b9),cubHaze=new T.Color(0xffce97);
 function habanaRoad(d){
  if(!habanaPaving){
-  habanaPaving={hStreet:{value:habanaAsphalt()},hSteps:{value:new T.Vector3()},hWeights:{value:new T.Vector4()}};
+  habanaPaving={hStreet:{value:habanaAsphalt()},hGravel:{value:cubTierra()},hSteps:{value:new T.Vector3()},hWeights:{value:new T.Vector4()}};
   const mat=roadMesh.material,base=mat.onBeforeCompile;
   mat.onBeforeCompile=function(shader,renderer){
    base.call(this,shader,renderer);
    Object.assign(shader.uniforms,habanaPaving);
-   shader.vertexShader='uniform vec3 hSteps;uniform vec4 hWeights;varying float hSurface;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   shader.vertexShader='uniform vec3 hSteps;uniform vec4 hWeights;varying vec2 hSurface;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
     vec3 hBlend=smoothstep(vec3(-9.),vec3(9.),vec3(-position.z)-hSteps);
-    hSurface=hWeights.x+dot(hBlend,hWeights.yzw-hWeights.xyz);`);
-   shader.fragmentShader='uniform sampler2D hStreet;varying float hSurface;\n'+shader.fragmentShader.replace('#include <map_fragment>',`diffuseColor*=mix(texture2D(map,vMapUv),texture2D(hStreet,vMapUv),hSurface);`)
+    vec4 asphalt=max(hWeights,vec4(0.)), gravel=max(-hWeights,vec4(0.));
+    hSurface=vec2(asphalt.x+dot(hBlend,asphalt.yzw-asphalt.xyz),gravel.x+dot(hBlend,gravel.yzw-gravel.xyz));`);
+   shader.fragmentShader='uniform sampler2D hStreet;uniform sampler2D hGravel;varying vec2 hSurface;\n'+shader.fragmentShader.replace('#include <map_fragment>',`vec4 surface=texture2D(map,vMapUv)*(1.-hSurface.x-hSurface.y)+texture2D(hStreet,vMapUv)*hSurface.x;
+    if(hSurface.y>0.)surface+=texture2D(hGravel,vMapUv)*hSurface.y;
+    diffuseColor*=surface;`)
   };
   mat.needsUpdate=true
  }
@@ -111,6 +181,7 @@ function habanaWalk(g,id){
  for(let k=1;k<=2;k++)box(g,id===3?0xa67662:0xa09d93,k*1.34,.125,0,.023,.004,13.76);
  for(let k=-4;k<=4;k++)box(g,id===3?0xd4b59c:(id===7||id===1||id===6)&&k%2?0xf9c74d:0xf0ece3,.032,.115,k*1.377,.33,.25,1.364);
  box(g,0x746f6a,.201,.123,0,.026,.022,13.8);
+ if(park||id===3||id===1)cubTile(g,.783,.137,id);
  if(park){
   box(g,0xebbf8b,9.81,-.772,0,15.5,1.751,15);
   for(let x of [2.07,2.26,3.85,4.03])box(g,0x9f5a43,x,.129,0,.114,.016,12.18);
@@ -202,7 +273,7 @@ function habanaColonial(g,id){
  }
  for(let i=-1;i<=1;i++){
   let x=i*3.826;
-  arch(g,x,.153,.121,2.88,1.89,trim,i?0x185372:0x684435);
+  arch(g,x,.153,.121,2.88,1.89,trim,i?0x185372:0x684435,false);
   habanaVitral(g,x,2.04,.271,1.286);
   for(let s of sides){
    box(g,i?0x218399:wood,x+s*.565,1.06,.247,1.06,1.491,.076);
@@ -277,6 +348,8 @@ function habanaModern(g,id){
  box(g,0x164e67,0,1.862,.021,10.879,3.449,.134);
  for(let j=-3;j<=3;j++){
   box(g,0x41859d,1.455*j,2.448,.104,1.32,1.593,.046);
+  cubPanel(g,0x74b6bf,j*1.455+.22,2.449,.134,.148,1.468,-.37);
+  cubPanel(g,0x599dab,j*1.455+.39,2.572,.134,.062,1.214,-.37);
   box(g,trim,1.455*j,1.786,.129,.091,3.321,.057);
   if(j%2)box(g,trim,1.763*j,1.837,1.615,.398,3.522,.544)
  }
@@ -541,6 +614,12 @@ function habanaBird(g,chicken){
   ball(body,ivory,s*.102,.281,.363,.011,.012,.009,7);
   const wing=group(g,s*.148,.38,.021);wing.name='ala';
   for(let i=0;i<3;i++)ball(wing,i===1?coat:chicken?0xffdc9f:0x566074,s*(chicken?.155:.281),0,i*.123-.145,chicken?.182:.314,.05,.094,7);
+  if(!chicken){
+   for(let j=0;j<3;j++){
+    const x=s*(.453-.024*j);
+    mesh(wing,grid(2,2,(u,t)=>[x+s*.284*t,.028*sin(t*PI)-.062*t*t,-.177+j*.125-.169*t+(u-.5)*.145*(1-.8*t)]),j===1?0x323849:0x4e5969)
+   }
+  }else cubPanel(body,0xdc2f1b,s*.031,.151,.347,.041,.075);
   batch(wing);
   const leg=group(g,s*.081,.221,0);leg.name='paso';
   rod(leg,0xe8941a,[0,0,0],[0,-.196,0],.025,.026,5);
@@ -581,7 +660,7 @@ function habanaPage(g){
 }
 function habanaActor(q,id,s,x,z,vendor){
  const walker=prop(q.g,'hWalker'+id,g=>habanaWalker(g,id),x,.141,z);
- q.events.push({kind:'walk',o:walker,s,x,z,vendor,head:walker.getObjectByName('pilotHead'),arm:walker.getObjectByName('saludo'),other:walker.getObjectByName('brazo'),legs:walker.children.filter(o=>o.name==='paso')})
+ q.events.push({kind:'walk',o:walker,s,x,z,id,vendor,head:walker.getObjectByName('pilotHead'),arm:walker.getObjectByName('saludo'),other:walker.getObjectByName('brazo'),legs:walker.children.filter(o=>o.name==='paso')})
 }
 function habanaCrossing(q,num,s,r){
  // El cruce se proyecta en un hueco visible. Al aproximarse el corredor
@@ -773,10 +852,13 @@ function animateHabana(d,t,quality){
     if(wave===0||event.stop===undefined)event.stop=sway;
     const z=event.vendor?mix(1.51,-1.2,ease(clamp((34-dist)/25))):mix(sway,event.stop,wave);
     o.position.z=event.z+z;
-    o.position.y=.142+.045*abs(stride)*walk;
+    o.position.y=.147-.742*(1-cos(.477*stride*walk));
     o.rotation.y=mix(cos(phase*.744)>0?0:PI,-s*1.147,still);
     event.head.rotation.y=-s*wave*.26;
-    event.arm.rotation.z=-wave*(2.196+.471*sin(phase*11.07));event.arm.rotation.x=-wave*.263;
+    event.arm.rotation.z=-wave*(2.196+.431*sin(phase*10.07+event.id));
+    event.arm.rotation.x=-wave*.263+stride*walk*.287;
+    event.other.rotation.x=-stride*walk*.287;
+    event.head.rotation.z=wave*.117*sin(phase*4.29+event.id);
     event.legs.forEach(leg=>leg.rotation.x=.477*stride*walk*Math.sign(leg.position.x));
     if(event.vendor){
      event.vendor.position.z=o.position.z-1.756;

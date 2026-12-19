@@ -84,18 +84,26 @@ function updateCity(d,t,quality){
    o.position.z=-1.22+Math.sign(o.position.x)*(1.599-3.198*clamp((d-i*12+46)/58));
    animateVehicle(o,t,abs(i*12-d),true)
   });
-  vessels.forEach(o=>{o.position.y=waterY()-.054-hill(i*12)+.127*sin(t+i);o.rotation.z=.081*sin(t*1.36+i)})
+
  }
  if(run.area!==0){
   sky.material.uniforms.offset.value=.051*direction(d)+.00079*bend(d);
-  if(!habanaPaving)habanaRoad(d);
-  const mix=[0,.01,.21,.65,.23,.57,.47,.75,.32,.42,.69,.78,.47,.29,.19,.44][run.area];habanaPaving.hWeights.value.set(mix,mix,mix,mix);
+  cubAtmosphere(d,n,ahead);
   if(run.area===1&&typeof animateTrinidad==='function')animateTrinidad(d,t,quality);
   if(run.area===2&&typeof animateCamaguey==='function')animateCamaguey(d,t,quality);
   if(run.area===3&&typeof animateSantiago==='function')animateSantiago(d,t,quality);
   if(run.area>=4)animateCuba(d,t,quality,run.area)
  }
  if(run.area===0&&typeof animateHabana==='function')animateHabana(d,t,quality);
+ // El mar permanece horizontal aunque los módulos de carretera tengan peralte.
+ // Se calcula la flotación después de animar la posición local de cada barco.
+ for(const [i,{g,vessels}] of segments)if(vessels.length){
+  const pitch=g.rotation.x,dy=ocean.position.y-g.position.y-.054+.127*sin(t+i);
+  for(const o of vessels){
+   o.position.y=(dy+o.position.z*g.scale.z*sin(pitch))/cos(pitch);
+   o.rotation.set(-pitch,o.rotation.y,.081*sin(t*1.36+i),'XYZ')
+  }
+ }
 }
 function chase(dt,state){
  let aspect=camera.aspect;

@@ -16,7 +16,8 @@ function updateHome(){
  const short=v=>!vertical||v<10000?fmt(v):v<1e6?Math.floor(v/1e3)+' mil':(Math.floor(v/1e5)/10).toLocaleString('es-ES')+' M';
  $('best').textContent=short(prefs.record);
  $('bank').textContent=short(prefs.coins);
- $('suitBank').textContent=short(prefs.tickets);
+ $('suitBank').textContent=short(dashEconomy.total(prefs));
+ $('skins').title='Fichas por diseño · '+fmt(dashEconomy.total(prefs))+(prefs.tickets?' · Tickets anteriores '+fmt(prefs.tickets):'');
  $('pending').textContent=short(pendingCount());
  $('boxes').classList.toggle('ready',pendingCount()>0);
  $('records').title='Récord de '+fmt(prefs.record)+' puntos · Estadísticas';
@@ -66,7 +67,7 @@ function historyCard(){
 function records(){
  const table=[['record','Mejor puntuación'],['distance','Mejor distancia','m'],['seconds','Supervivencia','t'],['clean','Mejor racha'],['runs','Carreras'],['meters','Recorrido total','m'],['coins','Recogidas'],['boxes','Cajas'],['dodges','Filas esquivadas'],['jumps','Saltos'],['slides','Deslizamientos'],['lanes','Cambios de carril'],['ramps','Rampas'],['powers','Potenciadores'],['bikes','Bicicletas'],['dogs','Fugas de Firulais'],['escapes','Fugas de La Jefa'],['holes','Baches pisados'],['wet','Con agua']].map(([key,name,unit])=>
  '<div class="recordRow"><span>'+name+'</span>'+[prefs.stats,...prefs.heroes].map((row,i)=>{const t=i?'span':'b';return '<'+t+'>'+(unit==='t'?timeLabel(row[key]):fmt(row[key])+(unit?' m':''))+'</'+t+'>'}).join('')+'</div>').join('');
- openCard('records','Estadísticas',panelClose()+'<div class="recordRow heading"><span>Marcas y totales</span><span>Global</span><span>Nico</span><span>Kiko</span></div>'+table+
+ openCard('records','Estadísticas',panelClose()+'<div class="recordRow heading"><span>Marcas y totales</span><span>Global</span><span>Dani</span><span>Leo</span></div>'+table+
  (prefs.legacy?'<p>Récord del circuito original &nbsp; '+fmt(prefs.legacy)+'</p>':'')+
  '<p>Los datos de versiones anteriores sin personaje asignado se conservan en el total global.</p>'+btn('back','Volver'))
 }
@@ -77,7 +78,7 @@ function resultCard(){
  const unlocked=s.startLevel<prefs.level?'<div class="unlock">'+svg('star')+'Multiplicador ×'+s.startLevel+' → ×'+prefs.level+'</div>':'';
  openCard('end',s.newBest?'¡Nuevo récord!':'Fin de carrera',
   '<div class="tiny">'+(s.zone||districts[s.area])+' &nbsp; • &nbsp; '+names[selected]+' &nbsp; • &nbsp; ×'+prefs.level+'</div>'+
-  stats()+'<div class="prizeLine">'+svg('box')+' '+s.boxes+(s.boxes===1?' caja recogida':' cajas recogidas')+' · '+fmt(skillScore(s))+' de habilidad</div>'+newRecords+unlocked+(pendingCount()?btn('endBoxes',(pendingCount()===1?'Abrir caja':'Abrir cajas')+' · '+fmt(pendingCount())):'')+btn('retry','Volver a jugar',true)+'<div class="row">'+btn('exit','Menú')+btn('endMaps','Provincias')+'</div>'+
+  stats()+'<div class="prizeLine">'+svg('box')+' '+s.boxes+(s.boxes===1?' caja recogida':' cajas recogidas')+' · '+fmt(skillScore(s))+(s.equal?' de Copa':' de habilidad')+'</div>'+newRecords+unlocked+(pendingCount()?btn('endBoxes',(pendingCount()===1?'Abrir caja':'Abrir cajas')+' · '+fmt(pendingCount())):'')+btn('retry','Volver a jugar',true)+btn('shareResult','Compartir resultado')+'<div class="row">'+btn('exit','Menú')+btn('endMaps','Provincias')+'</div>'+
   (s.completed.length?'<h2>¡Misiones cumplidas!</h2>'+s.completed.map(k=>missionLine(missionById(k),true)).join(''):'')+
   '<h2>Misiones activas</h2>'+progressList());
  if(s.unlock||s.startLevel<prefs.level)celebrate()

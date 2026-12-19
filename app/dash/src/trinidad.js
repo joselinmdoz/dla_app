@@ -14,6 +14,8 @@ function cubSidewalk(g,kind){
  const lawn=kind===2,brick=kind===3,open=kind===1||kind===4;
  const c=lawn?0x87bc3f:brick?0xb46745:kind===4?0xcd8d62:0xd7a57a;
  box(g,c,11.34,-.554,0,23.12,1.372,13.53);
+ // El borde exterior asienta en la costa incluso en una loma alta.
+ box(g,0x976953,11.34,-6.376,0,22.898,10.899,13.432);
  if(!lawn){
   const a=brick?0xd08961:0xe0ac84,b=brick?0xc47854:0xe7b88d;
   for(let j=0;j<11;j++){
@@ -21,10 +23,18 @@ function cubSidewalk(g,kind){
    box(g,j%3?a:b,len*.5,.13,z,len,.025,1.16);
    box(g,j%3?0xcba081:0xf0cca4,.01,.059,z,.292,.205,1.16)
   }
+  if(!brick)cubTile(g,.605,.155,kind+run.area);
   if(open)for(let x of [1.05,1.2,6.81])box(g,trim,x,.143,0,.089,.018,12.8)
  }else{
   box(g,0xc29953,1.16,.106,0,2.559,.077,13.49);
-  for(let j=-3;j<=3;j++)ball(g,j%2?0x77ad2f:0x6eae3a,3.15,.241,j*2,1.13,.373,1.34,6)
+  for(let j=-3;j<=3;j++){
+   const z=j*1.84;
+   ball(g,j%2?0x77ad2f:0x6eae3a,3.15,.241,z,1.13,.373,1.34,6);
+   for(let i=0;i<7;i++){
+    const x=1.97+.21*sin(j+2*i),h=.12+.23*abs(sin(8*j+i)),a=.21*cos(i*5);
+    mesh(g,grid(1,1,(u,t)=>[x+t*a,.122+h*t,z+.242*i-.726+(u-.5)*.109*(1-.99*t)]),[0x568b36,0xadcb33,0x97b823][i%3])
+   }
+  }
  }
  batch(g).castShadow=false
 }
@@ -39,6 +49,10 @@ function cubDriver(g,farmer,shirt,skin){
  for(let s of sides){
   ball(g,skin,s*.21,.737,.145,.049,.075,.062,7);
   ball(g,ink,s*.084,.777,.32,.021,.03,.02,6);
+  cubPanel(g,0x372227,s*.09,.829,.322,.072,.016,s*.11);
+  cubPanel(g,ivory,s*.084+.005,.786,.341,.011,.014);
+  cubPanel(g,0x964933,s*.026,.672,.333,.054,.013,s*.216);
+  cubPanel(g,ivory,s*.077,.494,.22,.109,.044,s*.573);
   const A=[s*.189,.456,.064],B=[s*.294,.257,.216],C=[s*.265,.276,.492];
   rod(g,shirt,A,B,.099,.075);rod(g,skin,B,C,.069,.052);ball(g,skin,...C,.078,.077,.087,6)
  }
@@ -55,27 +69,33 @@ function cubDriver(g,farmer,shirt,skin){
 function cubBirds(q,s,z,chicken=false){
  for(let i=0;i<2;i++){
   const o=prop(q.g,'hBird'+(chicken?0:1),g=>habanaBird(g,chicken),s*(5.29+.48*i),.158,z+i*.63,PI*.43*s,chicken?.87:.8);
-  q.events.push({kind:chicken?'gallina':'paloma',o,s,i,z,body:o.getObjectByName('cuerpo'),wings:o.children.filter(k=>k.name==='ala'),legs:o.children.filter(k=>k.name==='paso')})
+  q.events.push({kind:chicken?'gallina':'paloma',o,s,i,z,shade:o.children.find(p=>p.isMesh),body:o.getObjectByName('cuerpo'),wings:o.children.filter(k=>k.name==='ala'),legs:o.children.filter(k=>k.name==='paso')})
  }
 }
 function cubStreetEvent(e,dist,t){
  const {o,s,i}=e;
  if(e.kind==='walk'){
-  const wave=ease(clamp((21-dist)/12)),step=sin(t*6.7)*(1-wave);
-  o.position.z=e.z+1.19*(1-wave)*sin(t*.628);
-  o.position.y=.153+.048*abs(step);
-  o.rotation.y=-s*mix((1-clamp(cos(t*.628)*2,-1,1))*1.57,1.314,wave);
-  e.arm.rotation.z=-(2.32+.427*sin(t*10))*wave;
+  const phase=t+.739*e.id,rate=.647+.04*(e.id%3),wave=ease(clamp((21+.53*e.id-dist)/12));
+  const stride=.402*sin(phase*6.17)*abs(cos(phase*rate))*(1-wave);
+  o.position.z=e.z+1.19*(1-wave)*sin(phase*rate);
+  o.position.y=.155-.74*(1-cos(stride));
+  o.rotation.y=-s*mix((1-clamp(cos(phase*rate)*3,-1,1))*1.57,1.314,wave);
+  e.arm.rotation.z=-(2.166+.376*sin(phase*9.31))*wave;
+  e.arm.rotation.x=stride*.759-.313*wave;
+  e.other.rotation.x=-stride*.759;
   e.head.rotation.y=-.31*s*wave;
-  for(const leg of e.legs)leg.rotation.x=.512*step*Math.sign(leg.position.x);
+  e.head.rotation.z=.11*wave*cos(phase*5);
+  for(const leg of e.legs)leg.rotation.x=stride*Math.sign(leg.position.x);
   return
  }
  const lift=ease(clamp((22-dist+i*1.87)/18)),fly=e.kind==='paloma';
- o.position.set(s*(5.28+.542*i+lift*.31),.163+(fly?5.37*lift:.06*abs(sin(t*8))),e.z+.65*i-.623*sin(t)+(fly?-lift*4:0));
- o.rotation.y=fly&&lift>.1?PI+s*.26:s*1.57+.97*cos(t*1.9);
- e.body.rotation.x=fly?-.33*lift:.62*max(0,sin(t*5));
- for(const k of e.wings)k.rotation.z=Math.sign(k.position.x)*(fly?1.18*sin(t*16+i)*min(1,5*lift):-.86);
- for(const k of e.legs)k.rotation.x=sin(t*9)*Math.sign(k.position.x)*.55
+ const phase=t+i*1.93,step=sin(phase*9),soar=fly?lift:0,beat=sin(phase*15.48-.57*soar);
+ o.position.set(s*(5.28+.542*i+lift*.31),.154+(fly?5.37*lift+.078*beat*lift:.027*abs(step)),e.z+.65*i-.554*sin(phase)+(fly?-lift*4:0));
+ o.rotation.y=fly&&lift>.1?PI+s*.26:s*1.57+.97*cos(phase*1.9);
+ if(e.shade)e.shade.visible=soar<.014;
+ e.body.rotation.x=fly?-.33*lift+.13*beat*soar:.72*max(0,sin(phase*5));
+ for(const k of e.wings)k.rotation.z=Math.sign(k.position.x)*(fly?mix(-.71,1.17*beat,min(1,6*lift)):-.86+.08*step);
+ for(const k of e.legs)k.rotation.x=mix(step*Math.sign(k.position.x)*.55,1.26,min(1,6*soar))
 }
 const triZones=['Plaza Mayor','Calle de los Candiles','Barrio de la Cruz','Camino de los Ingenios','Manaca Iznaga','Lomas del Escambray','Los Alfareros','Plazuela del Jigüe','Riberas del Yayabo','Sancti Spíritus'];
 const triLength=[8,9,7,9,7,9,7,7,7,9];

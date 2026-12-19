@@ -39,11 +39,11 @@ const missionCatalog=(()=>{
  T('h027','Envío certificado','Abre 5 cajas misteriosas','boxes',5);
  T('h028','Correcalles','Cruza desde un extremo al otro de un salto','cross',1);
  T('h029','Arriba y abajo','Deslízate tras aterrizar 5 veces en menos de 2 s','jumpSlide',5);
- R('h030','La libreta de Nico','Recoge 120 monedas con Nico','coins',120,0);
+ R('h030','La libreta de Dani','Recoge 120 monedas con Dani','coins',120,0);
  T('h031','Mensajero en dos ruedas','Abre una caja mientras vas en bici','bikeBox',1);
  T('h032','Me fui por el solar','Escapa de La Jefa 3 veces','escapes',3);
  T('h033','De punta a punta','Acumula 8.000 m','meters',8000);
- T('h034','Plumas al viento','Cambia de carril 12 veces en el aire con Kiko','airLanes',12,1);
+ T('h034','Plumas al viento','Cambia de carril 12 veces en el aire con Leo','airLanes',12,1);
  R('h035','Sin pedir prestado','Recorre 70 m seguidos sin tocar monedas','dryMeters',70);
  T('h036','¡Tremenda vista!','Recoge 70 monedas sobre las rampas','highCoins',70);
  T('h037','Cógelas volando','Recoge 80 monedas en el aire','airCoins',80);
@@ -55,7 +55,7 @@ const missionCatalog=(()=>{
  R('h043','Ni salto ni brinco','Supera 3 filas seguidas sin saltar','noJump',3);
  T('h044','Entre almendrones','Salta 10 autos clásicos','cars',10);
  T('h045','El inspector de obras','Pisa 10 baches y sigue corriendo','holes',10);
- T('h046','El sombrero de Kiko','Pasa 10 arcos agachado con Kiko','gates',10,1);
+ T('h046','El sombrero de Leo','Pasa 10 arcos agachado con Leo','gates',10,1);
  R('h047','Dos kilómetros de son','Recorre 2.000 m','meters',2000);
  T('h048','Un poco de todo','Recoge 3 escudos, 3 imanes y 3 dobles','trios',3);
 
@@ -66,7 +66,7 @@ const missionCatalog=(()=>{
  T('h052','Premio al esfuerzo','Suma 300.000 puntos','score',300000);
  T('h053','Todo por el centro','Recoge 250 monedas en el carril central','midCoins',250);
  D('h054','Dos ruedas, dos socios','Escapa de Firulais con ambos personajes','pairDog');
- R('h055','Compay, qué apuro','Corre 90 s con Nico','seconds',90,0);
+ R('h055','Compay, qué apuro','Corre 90 s con Dani','seconds',90,0);
  T('h056','Con la gorra apretada','Salta 12 vallas','fences',12);
  T('h057','Correo aéreo','Abre 3 cajas en pleno salto','airBox',3);
  R('h058','La vuelta sin ayudas','Termina con 250 m o más sin tomar potenciadores','pureFinish',1);
@@ -77,7 +77,7 @@ const missionCatalog=(()=>{
  R('h063','Salsa con timba','Completa 10 saltos y 10 deslizamientos','steps',10);
  T('h064','El paseo del Prado','Suma 18.000 m','meters',18000);
  T('h065','Por la sombrita','Avanza 600 m agachado','slideMeters',600);
- T('h066','Alas de oro','Recoge 90 monedas en el aire con Kiko','airCoins',90,1);
+ T('h066','Alas de oro','Recoge 90 monedas en el aire con Leo','airCoins',90,1);
  R('h067','Escuela de choferes','Salta 5 vehículos en una partida','vehicles',5);
  T('h068','Cuesta arriba','Usa 20 rampas','ramps',20);
  D('h069','Dos mejores marcas','Supera tu récord personal de puntos o haz 1.800 m con cada héroe','pairRecord');
@@ -90,7 +90,7 @@ const missionCatalog=(()=>{
  T('h074','La ruta de los portales','Pasa agachado bajo 50 arcos','gates',50);
  R('h075','De parque en parque','Recorre 3.000 m','meters',3000);
  T('h076','Frenazo de película','Acelera la caída con un gesto hacia abajo 30 veces','drops',30);
- T('h077','La parranda de Nico','Escapa de La Jefa 8 veces con Nico','escapes',8,0);
+ T('h077','La parranda de Dani','Escapa de La Jefa 8 veces con Dani','escapes',8,0);
  T('h078','Turno de madrugada','Acumula 12 minutos de carrera (720 s)','seconds',720);
  T('h079','El bicitaxi volador','Salta 50 veces con bicicleta','bikeJump',50);
  T('h080','Se rompió la alcancía','Recoge 1.500 monedas en el carril derecho','rightCoins',1500);
@@ -101,7 +101,7 @@ const missionCatalog=(()=>{
  T('h085','Resorte en los zapatos','Salta 50 barriles','barrels',50);
  R('h086','Cuba suena','Sobrevive 180 segundos','seconds',180);
  T('h087','El dueño de la ruta','Recorre 1.200 m por encima de las rampas','highMeters',1200);
- T('h088','La pluma dorada','Abre 18 cajas con Kiko','boxes',18,1);
+ T('h088','La pluma dorada','Abre 18 cajas con Leo','boxes',18,1);
  T('h089','Que ladre el coro','Escapa 5 veces de Firulais sin tropezar en la bici','cleanDog',5);
  R('h090','¡Qué clase de ritmo!','Supera 60 filas sin chocar','clean',60);
  T('h091','El rey del zigzag','Haz 250 cambios de carril sobre la bici','bikeLane',250);
@@ -119,7 +119,7 @@ const missionCatalog=(()=>{
  D('h101','Los dos en la pista','Supera 40 filas sin chocar con cada héroe','pairClean');
  R('h102','La rueda de la fortuna','Recoge 250 monedas en bicicleta','bikeCoins',250);
  T('h103','Durmiendo en el portal','Corre 80 s con La Jefa cerca','closeSeconds',80);
- T('h104','Nico, el equilibrista','Pedalea 5.000 m con Nico','bikeMeters',5000,0);
+ T('h104','Dani, el equilibrista','Pedalea 5.000 m con Dani','bikeMeters',5000,0);
  R('h105','De todo un poco','Salta una moto, un auto y un bache','tripleJump',3);
  T('h106','Turbo en la calle','Recorre 3.000 m con turbo','turboMeters',3000);
  T('h107','Mi gente de la cuadra','Completa 16 carreras de al menos 650 m','finish650',16);
@@ -127,7 +127,7 @@ const missionCatalog=(()=>{
  T('h109','Reparto especial','Abre 15 cajas en bicicleta','bikeBox',15);
  T('h110','Un kilo en cada mano','Recoge 650 monedas en cada carril','balancedCoins',650);
  R('h111','El son de la calle','Logra 500.000 puntos','score',500000);
- T('h112','Pluma motorizada','Salta 35 motos con Kiko','motos',35,1);
+ T('h112','Pluma motorizada','Salta 35 motos con Leo','motos',35,1);
  T('h113','Súbeme en la loma','Sube a 15 rampas en bicicleta','bikeRamp',15);
  D('h114','Un dúo de récord','Supera tu marca personal de distancia o haz 2.500 m con cada héroe','pairDistance');
  T('h115','Como un avión','Salta 100 vehículos','vehicles',100);
@@ -139,7 +139,7 @@ const missionCatalog=(()=>{
 
  // Metas de dominio. Las pruebas técnicas se intercalan con proyectos acumulativos.
  T('h121','Que siga la función','Escapa 12 veces de La Jefa y corre 100 m más','rebound',12);
- T('h122','Le sobra calle','Recoge 2.500 monedas con Nico','coins',2500,0);
+ T('h122','Le sobra calle','Recoge 2.500 monedas con Dani','coins',2500,0);
  R('h123','Pista de aterrizaje','Sube a 7 rampas','ramps',7);
  T('h124','Pies para qué los quiero','Recorre 12.000 m en bicicleta','bikeMeters',12000);
  T('h125','Timbal de oro','Recoge 500 monedas sobre las rampas','highCoins',500);
@@ -147,7 +147,7 @@ const missionCatalog=(()=>{
  T('h127','El cartero veloz','Reúne 10 escudos, 10 imanes y 10 dobles','trios',10);
  T('h128','La Jefa no se rinde','Deja a La Jefa atrás 25 veces','escapes',25);
  R('h129','De sol a sol','Sobrevive 300 segundos','seconds',300);
- T('h130','La cuesta de Kiko','Cambia de carril al saltar de rampa 12 veces con Kiko','rampLand',12,1);
+ T('h130','La cuesta de Leo','Cambia de carril al saltar de rampa 12 veces con Leo','rampLand',12,1);
  T('h131','Le puse alas al barrio','Cambia 300 veces de carril en el aire','airLanes',300);
  R('h132','Al son del timbre','Deja atrás a Firulais 3 veces','dogs',3);
  T('h133','De un barrio a otro','Acumula 80.000 m','meters',80000);
@@ -162,12 +162,12 @@ const missionCatalog=(()=>{
  T('h142','Turno de noche','Termina 24 carreras de 1.000 m como mínimo','finish1000',24);
  T('h143','Conductor del año','Recoge 4.000 monedas en bicicleta','bikeCoins',4000);
  R('h144','El barrio te saluda','Supera 140 filas sin chocar','clean',140);
- T('h145','La maratón de Nico','Acumula 42.195 m con Nico','meters',42195,0);
+ T('h145','La maratón de Dani','Acumula 42.195 m con Dani','meters',42195,0);
  T('h146','Ciclista de oro','Escapa de Firulais 30 veces sin tropezar en la bici','cleanDog',30);
  D('h147','Kilómetros de amistad','Llega a 3.500 m con ambos héroes','pair3500');
 
  // Después de ×50 también quedan objetivos para los jugadores de largo recorrido.
- T('h148','Matiné en el Malecón','Corre durante 1.800 s con Kiko','seconds',1800,1);
+ T('h148','Matiné en el Malecón','Corre durante 1.800 s con Leo','seconds',1800,1);
  T('h149','La banda del asfalto','Salta 300 autos, motos o baches','traffic',300);
  R('h150','Cadena de reparto','Abre 10 cajas misteriosas','boxes',10);
  T('h151','Dos ruedas y un sueño','Consigue 60 bicicletas','bikes',60);

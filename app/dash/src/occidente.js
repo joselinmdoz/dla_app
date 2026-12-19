@@ -60,6 +60,31 @@ function animateCuba(d,t,quality,area=run.area){
   }
  }
 }
+// Remates laterales para los puntos donde termina un tramo de costa.
+// Las dos orillas se resuelven por separado, también en las vueltas permutadas.
+function cubWetBand(area,num,s){
+ const {id,j}=cubSector(num,c6Eight),row=c6Maps[area].zones[id],right=s>0;
+ const sign=row[5]||((area+id)%3?1:-1);
+ const band=row[right?2:1];
+ const key=row[4]&&j===4+((id+area)%2)&&s===sign?row[4]:
+   Array.isArray(band)?band[(j+(right?1:0))%band.length]:band;
+ return c6Kits[key].kind>=5
+}
+function cubRiprap(g,k){
+ const natural=k===1;
+ for(let i=0;i<13;i++){
+  const x=2.832+i*1.728,a=sin(i*2.147),z=6.834+.32*cos(i*1.51);
+  const sand=natural?0xb58854:0xc39372;
+  mesh(g,grid(8,3,(u,w,m,n)=>{
+   const t=TAU*u,r=[1.961,1.806,1.346,.02][n]*(1+.076*sin(t*3+i));
+   return [x+r*sin(t),[-12,-2.1-.64*a,-.32+.19*a,.09][n],z+r*.717*cos(t)]
+  }),i%2?sand:0x976953);
+  if(i>2&&i%2){
+   cubCrown(g,i%3?0x528c35:0x64983f,x,.142,6.417,1.823,.456+.157*a,1.126,i);
+   if(natural)for(let l=-1;l<=1;l++)ball(g,0xff9542,x+.43*l,.441+.13*a,7.133,.227,.173,.224,5)
+  }
+ }
+}
 // Cada fila indica nombre, dos franjas independientes de fachadas, relieve y
 // un hito de plaza. Los extremos de campo abierto quedan plantados al pasar a
 // casco urbano. Las permutaciones posteriores mantienen juntos los barrios.
@@ -84,6 +109,10 @@ function makeCuba(num,area=run.area){
    }
   }else{
    const walk=prop(g,'triPiso'+kind,m=>cubSidewalk(m,kind),s*x0);walk.scale.x=s;
+   for(const edge of sides)if(cubWetBand(area,num-edge,s)){
+    const coast=c6Object(g,'escollera',rural||park?1:0,cubRiprap,s*x0);
+    coast.scale.x=s;coast.scale.z=edge
+   }
   }
   if(build){
    const yaw=hero?rot*.73:rot;
@@ -102,7 +131,7 @@ function makeCuba(num,area=run.area){
    }
   }
   if(!sea){
-   if((rural||park||kind===3)&&(!row[3]||kind===3))c6Object(g,'fondo',k%2,c6Margen,s*19.41,0,0,rot);
+   if((rural||park||kind===3)&&(!row[3]||kind===3)&&!cubWetBand(area,num-1,s)&&!cubWetBand(area,num+1,s))c6Object(g,'fondo',k%2,c6Margen,s*19.41,0,0,rot);
    if(name==='parque'&&!row[3]&&j%3!==1&&!approach){
     const rear=area===10?'avileño':area===8?'jagua':area===11?'tunera':'portico';
     c6Object(g,rear,k%4,c6Kits[rear].build,s*17.484,0,0,rot)
@@ -190,11 +219,11 @@ function c6Massif(g,k,land){
  };
  for(let i=0;i<3;i++){
   const start=[0,3,6][i],n=[3,3,2][i];
-  mesh(g,grid(22,n,(u,w,a,b)=>at(u,(b+start)/8,a,b+start)),cols[i])
+  mesh(g,grid(karst||mesa?32:22,n,(u,w,a,b)=>at(u,(b+start)/8,a,b+start)),cols[i])
  }
  for(let j=0;j<18;j++){
   const a=r()*.45-.225,point=1+Math.floor(r()*6),w=point/8,[x,y,z]=at(a,w,0,point);
-  ball(g,[0x135f43,0x2d8038,0x59a231,0x34793b][j%4],x,y,z-.78,1.13+r()*1.34,r()*(karst?1.94:1.204)+.887,1.612,6)
+  cubCrown(g,[0x135f43,0x2d8038,0x59a231,0x34793b][j%4],x,y,z-.78,1.13+r()*1.34,r()*(karst?1.94:1.204)+.887,1.612,j+k)
  }
 }
 // Motivos pequeños compartidos. Los hitos se dibujan por territorio.
@@ -206,12 +235,27 @@ function c6Window(g,x,y,z,w,h,c=blue,door=false){
  box(g,trim,x,y,z,w+.246,h+.26,.166);
  box(g,0x19384a,x,y,z+.084,w,h,.11);
  if(!door){
-  for(let s of sides)box(g,c,x+s*w*.395,y,z+.206,w*.231,h,.184).rotation.y=-s*.3;
+  const sunset=c===wood||c===0x624233;
+  cubPanel(g,sunset?0x785551:0x28526b,x,y,z+.148,.685*w,h*.952);
+  cubPanel(g,sunset?0xe7a45a:0x6aa6ad,x,y+h*.316,z+.154,.665*w,h*.275);
+  cubPanel(g,sunset?0xbd8052:0x477d8a,x,y-h*.103,z+.154,.665*w,h*.452);
+  for(const s of sides){
+   const blind=box(g,c,x+s*w*.395,y,z+.206,w*.231,h,.184);
+   blind.rotation.y=-s*.3;
+   for(let i=-2;i<=2;i++){
+    const bar=cubPanel(g,0x1d3a47,x+s*(w*.395-.028),y+i*.16*h,z+.302,.19*w,.028*h);
+    bar.rotation.y=-s*.3
+   }
+  }
   box(g,trim,x,y,z+.169,.061,h,.093);box(g,trim,x,y+.16*h,z+.169,w,.077,.093)
  }else{
   for(let s of sides){
    box(g,c,x+s*w*.246,y,z+.155,w*.46,h-.072,.133);
-   box(g,trim,x+s*.063,y,z+.26,.053,.215,.04)
+   box(g,trim,x+s*.063,y,z+.26,.053,.215,.04);
+   for(const top of sides){
+    cubPanel(g,0x302637,x+s*w*.246,y+top*h*.224,z+.231,w*.36,h*.356);
+    cubPanel(g,c,x+s*w*.246,y+top*h*.224-.029,z+.237,w*.319,h*.326)
+   }
   }
  }
  box(g,trim,x,y-.5*h-.134,z+.051,w+.44,.174,.345)
@@ -241,6 +285,20 @@ function c6Crop(g,k,id){
   for(let j=0;j<3;j++){
    const z=.1-1.74*j,scale=.82+.25*cos(i*3+j*2+k);
    c6Leaves(g,x,.31,z,scale,id);
+   if(id===2){
+    for(let f=-1;f<=1;f++){
+     const top=1.03+(1.58+.3*sin(4*f+j))*scale;
+     const x2=x+f*.288+.17*sin(i+f);
+     rod(g,f?0xa7bc35:0xd5cc60,[x+f*.16,.26,z],[x2,top,z],.053,.033,4);
+     if(!f)rod(g,0xe1e39e,[x2,top-.142,z],[x2+.05,top+.38,z],.089,.01,5)
+    }
+   }
+   if(id===0&&j===0){
+    for(let f=0;f<3;f++){
+     const a=f*2.09+i*.622;
+     mesh(g,grid(2,3,(u,t)=>[x+t*sin(a)+(u-.5)*.68*sin(t*PI)*cos(a),.39+scale*(.832*t+.52*sin(t*PI)-.1*abs(2*u-1)),z+t*cos(a)-(u-.5)*.68*sin(t*PI)*sin(a)]),f%2?0xa2c83e:0x639832)
+    }
+   }
    if(id===1){
     ball(g,0xffad19,x,.97,z,.236,.389,.236,7);
     c6Leaves(g,x,1.24,z,.277)
@@ -251,12 +309,25 @@ function c6Crop(g,k,id){
  }
  c6Fence(g,1.11,1.13)
 }
+// Silueta lobulada con oclusión pintada por vértice en c6Patina.
+function cubCrown(g,c,x,y,z,w,h,d,p){
+ mesh(g,grid(10,4,(u,t,i,j)=>{
+  const a=u*TAU,b=(t-.5)*PI,r=cos(b)*(1+.107*cos(5*a+p)+.07*sin(3*a+b*2));
+  return [x+w*r*sin(a),y+h*(sin(b)+r*.14*sin(a*4+p+b)),z+d*r*cos(a)]
+ }),c)
+}
 function c6Arbol(g,k,x,z,fruit=false){
  rod(g,0x683828,[x,.056,z],[x+.21,2.65,z],.248,.139);
  for(let j=0;j<5;j++){
   const a=j*2.4+k,x1=x+1.05*sin(a),z1=z+cos(a),y=2.61+.31*j;
   rod(g,0x824329,[x+.07,1.37,z],[x1,y,z1],.128,.081,6);
-  ball(g,[0x2e8c43,0x73ab1e,0x3f9836][j%3],x1,y,z1,1.41,1.23,1.49,7);
+  cubCrown(g,[0x227c42,0x579b26,0x329844,0x72aa24,0x77b63a][j],x1,y,z1,1.51,1.134,1.49,a);
+  if(!fruit&&j===3&&k%2){
+   for(let i=0;i<6;i++){
+    const f=i*2.4;
+    ball(g,i%3?0xfa5530:0xff9621,x1+1.31*cos(f),y+.374+.17*sin(3*f),z1+1.29*sin(f),.56,.421,.598,5)
+   }
+  }
   if(fruit)for(let i=0;i<4;i++){
    const b=1.89*i+a;
    ball(g,i%3?0xff9c12:0xffdc35,x1+sin(b)*1.26,y-.529,z1+cos(b)*1.35,.154,.15,.141,6)
@@ -264,9 +335,11 @@ function c6Arbol(g,k,x,z,fruit=false){
  }
 }
 function c6Margen(g,k){
+ // Los bordes se rematan con un talud continuo hasta la cota de mar.
+ box(g,0x916749,0,-5.874,-3.126,12.38,12,12);
  for(let j=0;j<4;j++){
-  const x=j*5.6-8.4;
-  ball(g,j%2===0?0x68a928:0x3c9e47,x,.11,-2.59,4.994,2.43+.541*cos(k+j*1.5),5.42,7)
+  const x=j*3.06-4.59;
+  cubCrown(g,j%2===0?0x589c29:0x2c8743,x,.11,-2.59,2.17,1.94+.541*cos(k+j*1.5),3.75,j+k)
  }
 }
 function c6Park(g,k){
@@ -313,6 +386,10 @@ c6Kit('secadero',(g,k)=>{
   for(let i=0;i<4;i++)ball(g,0xa9682c,s*(.15+i*.32),2.34,.19,.135,.482,.14,6)
  }
  c6Yagua(g,10.8,6.9,3.24,3.69,0xe6b254);
+ for(let j=-13;j<=13;j++){
+  const x=j*.394;
+  cubPanel(g,j%3?0xd08a43:0xb8793d,x,3.14,.217,.306,.332+.17*sin(6.1*j))
+ }
  c6Fence(g,1.13,1.11)
 },2,10.86,1);
 c6Kit('portal',(g,k)=>{
@@ -381,7 +458,11 @@ c6Kit('terrazas',(g,k)=>{
    box(g,0x204458,x,y+1.53,z+.087,1.814,2.31,.114);
    for(let h=0;h<4;h++)box(g,0x976042,x,y+2.31-h*.19,z+.184,1.84,.11,.153).rotation.x=.473;
    box(g,0x773d2d,x,y+.461,z+.921,2.25,.483,.55);
-   ball(g,[0x237c38,0x7fbc24,0x2c9b49][(k+i+j+3)%3],x,y+.719,z+1.036,1.29,.497,.752,6)
+   cubCrown(g,[0x237c38,0x7fbc24,0x2c9b49][(k+i+j+3)%3],x,y+.719,z+1.036,1.29,.497,.752,k+j);
+   if((k+j+i)%3===0)for(let f=-2;f<=2;f++){
+    const v=.768-.241*sin((f+2)*.757);
+    ball(g,f%2?0xf51b65:0xff7199,x+f*.286,y+v,z+1.682,.266,.25,.234,5)
+   }
   }
  }
  c6Arbol(g,k,2, -5.68);c6Arbol(g,k,-4, -5.68)
@@ -403,10 +484,23 @@ c6Kit('carga',(g,k)=>{
   const y=1.58+i*2.876;
   box(g,c,0,y,-1.24,11.43,2.82,2.72);
   for(let j=-11;j<=11;j++)box(g,c,j*.469,y,.142,.209,2.55,.151);
-  for(let s of sides)box(g,trim,5.44*s,y,.18,.106,2.593,.091)
+  for(let s of sides){
+   box(g,trim,5.44*s,y,.18,.106,2.593,.091);
+   for(const u of sides){
+    const a=group(g,5.73*s,y,u*.637-1.24);a.rotation.y=s*PI/2;
+    cubPanel(a,0x393b47,0,0,.004,1.246,2.71);
+    cubPanel(a,c,0,0,.009,1.191,2.56);
+    for(const t of sides)box(a,0xe6cb9b,t*.423,0,.018,.063,2.698,.061);
+    cubPanel(a,trim,.293,-.346,.06,.338,.06)
+   }
+  }
+  box(g,ivory,-3.594,y+.579,.224,2.207,.533,.035);
+  for(let n=-2;n<3;n++)cubPanel(g,c,-3.59+n*.351,y+.579,.249,.159,.429,.34)
  }
 },3,8.36,4);
 function c6Grua(g){
+ box(g,0xa36844,0,-.339,-.694,7.997,.654,3.46);
+ for(const s of sides)for(const n of sides)cyl(g,0x653933,s*3.181,-6.012,-.695+n, .38,.45,12,8);
  for(let s of sides){
   rod(g,0xf16332,[s*3.16,0,-.85],[s*1.47,11.1,-.85],.399);
   rod(g,0xe85a1f,[s*3.16,0,-.85],[-s*1.47,7.2,-.85],.21);
@@ -478,7 +572,13 @@ function c6Train(g,k){
  box(g,ink,0,.849,0,2.32,.413,9.13);
  if(k===2){
   box(g,c,0,2.021,0,2.45,2.369,9.67);
-  box(g,0x633e32,0,2.748,0,2.47,1.318,9.733)
+  box(g,0x633e32,0,2.748,0,2.47,1.318,9.733);
+  for(const s of sides){
+   for(let j=-2;j<=2;j++){
+    box(g,0xb47948,s*1.25,2.2,j*2.339,.122,2.416,.152);
+    if(j<2)rod(g,0xc28a59,[s*1.247,1.15,j*2.339],[s*1.247,3.282,(j+1)*2.339],.084,.084,4)
+   }
+  }
  }else{
   // Cabina abierta en profundidad. El conductor está detrás de la moldura.
   box(g,c,0,1.557,0,2.45,1.403,9.67);
@@ -545,6 +645,8 @@ c6Kit('batey',(g,k)=>{
   c6Window(o,-1.17,1.84,.04,1.78,1.798,wood);
   c6Window(o,1.289,1.671,.04,1.272,2.793,wood,true);
   c6Pediment(o,3.79,.085,5.68,1.629,c);
+  cubPanel(o,0x734337,0,4.421,.167,1.031,.522);
+  for(let i=-1;i<=1;i++)cubPanel(o,trim,0,4.421+i*.153,.182,1.128,.054);
   for(let t of sides){
    box(o,k%2?0x3b6c7c:0xb4382c,t*1.459,4.619,-2.76,3.417,.172,6.663).rotation.z=-t*.513;
    c6Post(o,2.362*t,.141,1.39,2.777,ivory,.117)
@@ -569,6 +671,17 @@ c6Map(6,[
 });
 
 // Matanzas · celosías de hierro de los puentes sobre el San Juan y el Yumurí.
+c6Kit('bowstring',(g,k)=>{
+ const paint=0x296277,rail=0x184451;
+ box(g,rail,0,1.123,0,12.33,.257,.283);
+ const top=x=>1.114+3.423*(1-x*x/36);
+ for(let j=0;j<12;j++){
+  const x=j-6;
+  rod(g,paint,[x,top(x),0],[x+1,top(x+1),0],.183,.178,6);
+  if(j>0)box(g,paint,x,top(x)*.5+.532,0,.097,top(x)-1.051,.185);
+  if(j%3===0)box(g,0xe9b448,x,1.194,.157,.297,.257,.049)
+ }
+},8,5.69,1);
 c6Kit('puente',(g,k)=>{
  const c=k?0xad3d31:0xc44931;
  box(g,c,0,5.85,0,12.293,.318,.294);
@@ -591,6 +704,17 @@ c6Kit('portico',(g,k)=>{
  }
  for(let t of [3.77,h-.169,h+.265])box(g,ivory,0,t,.709,12.184,.269,t>4?1.08:2.341);
  if(h>5){
+  for(const side of sides){
+   const wall=group(g,side*6.066,0,-3.01);wall.rotation.y=side*PI/2;
+   cubPanel(wall,trim,0,7.657,.012,6.034,.209);
+   for(let col=-1;col<=1;col++){
+    const x=col*1.879;
+    cubPanel(wall,trim,x,5.953,.018,1.341,2.134);
+    cubPanel(wall,0x31637b,x,5.953,.029,1.159,1.937);
+    for(const v of sides)cubPanel(wall,0x245165,x+v*.239,5.953,.037,.431,1.866);
+    cubPanel(wall,trim,x,6.273,.042,1.267,.088)
+   }
+  }
   for(let i=-15;i<=15;i++)box(g,blue,i*.38,4.461,1.674,.043,1.1,.075);
   box(g,wood,0,5.012,1.668,12.088,.107,.112)
  }
@@ -633,7 +757,7 @@ c6Map(7,[
  ['Parque de la Libertad','portico','parque',null,'teatro'],
  ['Teatro Sauto','mar',['parque','parque','portico'],'loma','teatro',1],
  ['Orillas del San Juan','balneario','muelle'],
- ['Puente de hierro','puente','puente','loma'],
+ ['Puente de hierro','bowstring','bowstring','loma'],
  ['Valle del Yumurí','parque','caña','mogote','portal'],
  ['Costa de Varadero','playa','balneario'],
  ['Bahía de Matanzas','portico','mar',null,'balneario']
