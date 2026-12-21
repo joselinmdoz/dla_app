@@ -1,0 +1,11 @@
+node_modules
+.env
+.env.*
+test
+game/integracion
+game/qa/v*
+game/qa/marca
+game/web
+game/sw.js
+*.md
+backups

@@ -1,0 +1,82 @@
+name: dla-dash
+
+x-game: &game
+  image: dla-dash-service:${DASH_IMAGE_TAG:-local}
+  build:
+    context: .
+  environment:
+    NODE_ENV: ${NODE_ENV:-production}
+    PORT: 8787
+    DATABASE_URL: postgresql://dash:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}@db:5432/dash
+    DASH_ORIGIN: ${DASH_ORIGIN:?Define DASH_ORIGIN}
+    DLA_ORIGIN: ${DLA_ORIGIN:?Define DLA_ORIGIN}
+    DASH_BRIDGE_SECRET: ${DASH_BRIDGE_SECRET:?Define DASH_BRIDGE_SECRET}
+    DASH_NONCE_SECRET: ${DASH_NONCE_SECRET:?Define DASH_NONCE_SECRET}
+    DASH_SESSION_DAYS: ${DASH_SESSION_DAYS:-30}
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dash
+      POSTGRES_DB: dash
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}
+    volumes:
+      - game_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U dash -d dash"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *game
+    command: [node, migrate.cjs]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+  game:
+    <<: *game
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    ports:
+      - "127.0.0.1:${DASH_PORT:-8787}:8787"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+  edge:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DASH_HOST: ${DASH_HOST:?Define DASH_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      game:
+        condition: service_healthy
+
+volumes:
+  game_data:
+  caddy_data:
+  caddy_config:

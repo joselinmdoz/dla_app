@@ -1,0 +1,4 @@
+{$DASH_HOST} {
+    encode gzip zstd
+    reverse_proxy game:8787
+}

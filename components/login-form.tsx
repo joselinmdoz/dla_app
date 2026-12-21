@@ -16,7 +16,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    console.log('Form submitted') // Debug
     setIsLoading(true)
 
     const formData = new FormData(e.currentTarget)
@@ -25,7 +24,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     const name = formData.get('name') as string
 
     const endpoint = isLogin ? '/api/auth/login' : '/api/auth/register'
-    console.log('Sending to:', endpoint, { email, password }) // Debug
     const body = isLogin ? { email, password } : { email, password, name }
 
     try {
@@ -48,7 +46,11 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           : 'Tu cuenta ha sido creada exitosamente',
       })
 
-      if (data.user.canAccessAdmin) {
+      const next = new URLSearchParams(window.location.search).get('next')
+      // Only the fixed, local game authorization endpoint can override the destination.
+      if (next?.startsWith('/api/dash/authorize?') && !next.includes('\\')) {
+        window.location.href = next
+      } else if (data.user.canAccessAdmin) {
         window.location.href = data.user.adminEntryPath || '/admin'
       } else if (onSuccess) {
         onSuccess()

@@ -18,6 +18,17 @@ model User {
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  dashAuthorizationCodes DashAuthorizationCode[]
+}
+
+model DashAuthorizationCode {
+  digest    String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge String
+  expiresAt DateTime
+
+  @@index([expiresAt])
 }
 
 enum Role {

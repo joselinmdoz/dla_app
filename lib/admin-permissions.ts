@@ -1,4 +1,5 @@
 export const ADMIN_PERMISSIONS = {
+  DASH_MANAGE: "dash.manage",
   DASHBOARD_VIEW: "dashboard.view",
   HERO_SLIDES_MANAGE: "heroSlides.manage",
   FEATURE_CARDS_MANAGE: "featureCards.manage",
@@ -32,6 +33,12 @@ type AdminPermissionDefinition = {
 }
 
 export const ADMIN_PERMISSION_DEFINITIONS: AdminPermissionDefinition[] = [
+  {
+    key: ADMIN_PERMISSIONS.DASH_MANAGE,
+    label: "DLA Dash",
+    description: "Gestionar el juego independiente y el acceso de jugadores",
+    href: "/admin/dash",
+  },
   {
     key: ADMIN_PERMISSIONS.DASHBOARD_VIEW,
     label: "Dashboard",
@@ -160,6 +167,7 @@ type AdminRoutePermissionRequirement = {
 }
 
 const ADMIN_ROUTE_REQUIREMENTS: AdminRoutePermissionRequirement[] = [
+  { href: "/admin/dash", permissions: [ADMIN_PERMISSIONS.DASH_MANAGE] },
   { href: "/admin", permissions: [ADMIN_PERMISSIONS.DASHBOARD_VIEW] },
   {
     href: "/admin/hero-slides",

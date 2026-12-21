@@ -2,6 +2,9 @@
 
 Sitio web y panel administrativo de `DLA Viajes y Envíos`, construido con `Next.js`, `React`, `TypeScript` y `Tailwind CSS`.
 
+El juego DLA Dash se despliega por separado desde `services/dash`, con API y
+PostgreSQL propios. Consulta la [guía de despliegue del juego](DASH_DEPLOYMENT.md).
+
 ## Objetivo
 
 Este repositorio contiene la web pública y las herramientas internas para la gestión de contenido, productos, clientes, envíos y configuración del sitio.

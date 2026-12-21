@@ -8,3 +8,5 @@ build
 .kilo
 dla_mobile_app
 *.tsbuildinfo
+services/dash
+.env.*

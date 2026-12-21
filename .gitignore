@@ -6,6 +6,11 @@ Veggi Burgers/
 siterefs/
 .env
 .env.docker
+.env.dash
+services/dash/game/web/
+services/dash/game/sw.js
+services/dash/game/integracion/.privado/
 Dockerfile
 Dockerfile.dev
+!services/dash/Dockerfile
 dla_mobile_app/

@@ -1,5 +1,12 @@
 # Configuración Docker
 
+## Juego DLA Dash en un servidor independiente
+
+El juego tiene su propio Compose en `services/dash/compose.yml`, PostgreSQL y
+sesiones. Sigue [DASH_DEPLOYMENT.md](DASH_DEPLOYMENT.md) para configurar el
+subdominio, conectar las cuentas de DLA, desplegarlo y mantener sus salvas.
+El comando `docker compose up ... prod` de esta guía solo actualiza la web DLA.
+
 ## Desarrollo Local
 
 ```bash
@@ -86,3 +93,6 @@ dla_db_2026-10-19_17-24-17.sql
 docker compose build --no-cache --pull prod
 
 docker compose up -d --force-recreate --no-deps prod
+
+ ssh -p 2223 -i ~/.ssh/id_ed25519 mdoz@46.202.177.250
+ la pass: md0z123

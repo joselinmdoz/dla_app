@@ -24,6 +24,7 @@ import {
   FileText,
   QrCode,
   UserPlus,
+  Gamepad2,
 } from "lucide-react"
 import {
   AdminPermission,
@@ -32,6 +33,12 @@ import {
 } from "@/lib/admin-permissions"
 
 const navItems = [
+  {
+    label: "DLA Dash",
+    href: "/admin/dash",
+    icon: Gamepad2,
+    permissions: [ADMIN_PERMISSIONS.DASH_MANAGE],
+  },
   {
     label: "Dashboard",
     href: "/admin",
