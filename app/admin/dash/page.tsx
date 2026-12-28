@@ -51,7 +51,10 @@ export default function DashAdminPage() {
     {notice && <p role="status">{notice}</p>}
     {!data && !error && <p role="status">Conectando con el juego…</p>}
     {data && <>
-      <a href={data.gameUrl} target="_blank" rel="noopener noreferrer" className="inline-block underline">Abrir el juego ↗</a>
+      <div className="flex flex-wrap gap-5">
+        <a href={data.gameUrl} target="_blank" rel="noopener noreferrer" className="inline-block underline">Abrir el juego ↗</a>
+        <a href={new URL("/panel/", data.gameUrl).href} target="_blank" rel="noopener noreferrer" className="inline-block underline">Abrir panel independiente de Dash ↗</a>
+      </div>
       <div className="grid gap-4 sm:grid-cols-3">
         {[['Jugadores', data.counts.players], ['Partidas verificadas', data.counts.runs], ['Partidas abiertas', data.counts.active]].map(([label, value]) =>
           <div key={label} className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">{label}</p><p className="text-3xl font-semibold">{value}</p></div>)}

@@ -40,6 +40,12 @@ instalar su PWA para entrar cuando DLA esté caída.
 - Invitados verificables vinculables a una cuenta vacía; clasificación opcional.
 - `/admin/dash` en DLA, protegido por `dash.manage`: actividad, configuración,
   clasificación, mantenimiento y suspensión/restablecimiento de acceso.
+- Panel propio en `https://juego.tudominio.com/panel/`: inicio con una cuenta
+  DLA que tenga `dash.manage`, sesión administrativa independiente de una hora,
+  informes y auditoría de PostgreSQL, búsqueda y corrección de apodos,
+  suspensión de jugadores, configuración y simulación sin cupones reales.
+  La sesión del panel y la del jugador son independientes; la pérdida de permisos
+  se concilia con DLA cada cinco minutos mientras ambos servicios estén disponibles.
 - Conciliación de cuentas desactivadas o eliminadas en DLA cada cinco minutos.
   Si DLA no responde, conserva las sesiones vigentes. La suspensión manual en
   el admin del juego revoca inmediatamente sus sesiones y no se deshace durante
@@ -152,6 +158,14 @@ el vínculo estable con los perfiles del juego, no sus correos electrónicos.
 Entra en `/admin/dash`. Un administrador completo ya tiene acceso; para un
 operador asigna el permiso **DLA Dash** en la gestión de usuarios. Los clientes
 no necesitan permisos administrativos para jugar.
+
+Para usar el panel independiente visita `https://juego.tudominio.com/panel/`
+y pulsa **Entrar con DLA**. La primera autorización requiere que DLA esté
+disponible. Tras entrar, la sesión del panel dura una hora y puede seguir
+consultando el juego si DLA se interrumpe. Cerrar el panel no cierra la sesión
+del jugador ni la de DLA. La simulación usa reglas hipotéticas del laboratorio:
+no guarda campañas ni crea o canjea cupones. Los CSV se limitan a las filas
+mostradas por cada informe; la auditoría muestra hasta 200 eventos por período.
 
 La clasificación comienza desactivada. Actívala desde esa vista si quieres
 mostrar resultados de jugadores que hayan elegido compartir su apodo.

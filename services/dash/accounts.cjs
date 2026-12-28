@@ -13,6 +13,7 @@ function setCookie(res,name,value,age,secure) {
 function accounts(db,config) {
   const name=config.secure?'__Host-dashSession':'dashSession';
   const linkName=config.secure?'__Host-dashLink':'dashLink';
+  const adminName=config.secure?'__Host-dashAdmin':'dashAdmin';
   const age=config.sessionDays*86400;
   async function issue(res,subject,role='player') {
     const raw=token(),now=Date.now();
@@ -29,6 +30,19 @@ function accounts(db,config) {
   async function logout(req,res) {
     await db.query('DELETE FROM sessions WHERE digest=$1',[hash(cookie(req,name))]);
     setCookie(res,name,'',0,config.secure);
+  }
+  async function issueAdmin(res,subject) {
+    const raw=token(),now=Date.now(),lifetime=3600;
+    await db.query('INSERT INTO panel_sessions VALUES($1,$2,$3,$4,$5)',[hash(raw),subject,token(),now+lifetime*1000,now]);
+    setCookie(res,adminName,raw,lifetime,config.secure);
+  }
+  async function verifyAdmin(req) {
+    const row=(await db.query('SELECT * FROM panel_sessions WHERE digest=$1 AND expires>$2',[hash(cookie(req,adminName)),Date.now()])).rows[0];
+    return row?{subject:row.subject,sid:row.digest,csrf:row.csrf,until:row.expires}:null;
+  }
+  async function logoutAdmin(req,res) {
+    await db.query('DELETE FROM panel_sessions WHERE digest=$1',[hash(cookie(req,adminName))]);
+    setCookie(res,adminName,'',0,config.secure);
   }
   async function player(guest=false) {
     const uid=randomUUID(),now=Date.now();
@@ -79,6 +93,6 @@ function accounts(db,config) {
     await db.query("DELETE FROM sessions WHERE subject=$1 AND role='guest'",[g.uid]);
     setCookie(res,linkName,'',0,config.secure);a.uid=g.uid;
   }
-  return {issue,verify,logout,actor,visitor,pendingGuest,link};
+  return {issue,verify,logout,issueAdmin,verifyAdmin,logoutAdmin,actor,visitor,pendingGuest,link};
 }
 module.exports={accounts,cookie,setCookie};

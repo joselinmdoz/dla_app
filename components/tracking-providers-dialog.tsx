@@ -11,9 +11,11 @@ type LogisticsProvider = {
 }
 
 export function TrackingProvidersDialog({
+  id,
   className,
   children,
 }: {
+  id: string
   className: string
   children: ReactNode
 }) {
@@ -42,9 +44,9 @@ export function TrackingProvidersDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button type="button" className={className}>{children}</button>
+        <button type="button" className={className} aria-controls={id}>{children}</button>
       </DialogTrigger>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent id={id} className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Rastrear envío</DialogTitle>
           <DialogDescription>Selecciona el proveedor que transporta tu envío para consultar su estado.</DialogDescription>

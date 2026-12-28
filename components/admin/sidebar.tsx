@@ -234,6 +234,19 @@ export function AdminSidebar({
                   ? pathname === "/admin"
                   : pathname.startsWith(item.href)
               const Icon = item.icon
+              if (item.href === "/admin/dash") {
+                return (
+                  <a
+                    key={item.href}
+                    href="/api/admin/dash/open"
+                    onClick={() => setIsOpen(false)}
+                    className="flex items-center gap-3 rounded-lg px-4 py-3 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                  >
+                    <Icon className="w-5 h-5" />
+                    <span className="font-medium">{item.label}</span>
+                  </a>
+                )
+              }
               return (
                 <Link
                   key={item.href}

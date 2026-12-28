@@ -61,6 +61,7 @@ export function Hero() {
                 {content.business.phoneDisplay}
               </a>
               <TrackingProvidersDialog
+                id="tracking-providers-hero"
                 className="group flex items-center gap-2 px-8 py-4 border-2 border-primary text-primary font-bold tracking-wider rounded-lg hover:bg-primary hover:text-primary-foreground transition-all w-full sm:w-auto justify-center"
               >
                 {content.header.trackingButtonText}

@@ -20,6 +20,7 @@ COPY --from=build --chown=node:node /app/game/src ./game/src
 COPY --chown=node:node package.json *.cjs ./
 COPY --chown=node:node domain ./domain
 COPY --chown=node:node migrations ./migrations
+COPY --chown=node:node panel ./panel
 USER node
 EXPOSE 8787
 CMD ["node", "server.cjs"]

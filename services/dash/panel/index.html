@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#121723">
+ <title>DLA Dash · Administración</title>
+ <link rel="stylesheet" href="./panel.css"><script defer src="./panel.js"></script>
+</head>
+<body>
+<div id="login" class="card" hidden>
+ <img src="/dash/assets/title.svg" alt="DLA Dash" width="145">
+ <h1>Administración de Dash</h1>
+ <p>Inicia sesión con una cuenta de DLA que tenga el permiso DLA Dash.</p>
+ <a class="loginLink" href="/auth/admin/login">Entrar con DLA</a>
+</div>
+<p id="loading" role="status">Verificando el acceso al panel…</p>
+<div id="layout" hidden>
+ <aside>
+  <div class="brand"><img src="/dash/assets/title.svg" alt="DLA Dash"><span>Panel de<br>administración</span></div>
+  <div class="env"><span>DATOS REALES</span> JUEGO</div>
+  <nav aria-label="Administración de Dash">
+   <button data-view="overview">Resumen</button><button data-view="players">Jugadores</button>
+   <button data-view="reports">Informes</button><button data-view="audit">Auditoría</button>
+   <button data-view="settings">Configuración</button><button data-view="simulation">Simulación</button>
+  </nav>
+  <div class="profile"><div><b>Administrador</b><small id="who"></small></div><button id="logout">Salir</button></div>
+ </aside>
+ <main>
+  <header><div><p class="eyebrow">DLA DASH</p><h1 id="title">Resumen</h1></div><button id="reload" class="alt">Actualizar</button></header>
+  <p id="error" class="warning" role="alert" hidden></p><p id="notice" role="status" hidden></p>
+  <form id="filters" class="card"><div class="grid3"><label>Desde<input id="from" type="date"></label><label>Hasta, incluido<input id="to" type="date"></label><div class="actions"><button>Aplicar fechas</button></div></div><p class="help">Las fechas se interpretan en la zona horaria de este navegador.</p></form>
+  <section id="overview"><div id="totals"></div><div class="card"><h2>Actividad por mapa</h2><div id="overviewMaps"></div></div></section>
+  <section id="players" hidden><div class="card"><h2>Jugadores</h2><p>Busca por apodo o identificador de cuenta.</p><form id="search" class="selectRow"><label>Buscar<input id="query" maxlength="100"></label><button>Buscar</button></form><div id="playerTable"></div></div></section>
+  <section id="reports" hidden><div class="card"><div class="lead"><h2>Partidas por mapa</h2><button class="alt" data-export="maps">Descargar CSV</button></div><div id="maps"></div></div>
+   <div class="card"><div class="lead"><h2>Por provincia representada</h2><button class="alt" data-export="provinces">Descargar CSV</button></div><div id="provinces"></div></div>
+   <div class="card"><div class="lead"><h2>Por personaje</h2><button class="alt" data-export="heroes">Descargar CSV</button></div><div id="heroes"></div></div>
+   <div class="card"><div class="lead"><h2>Diseños adquiridos</h2><button class="alt" data-export="skins">Descargar CSV</button></div><div id="skins"></div></div>
+   <div class="card"><div class="lead"><h2>Mejores marcas visibles</h2><button class="alt" data-export="ranking">Descargar CSV</button></div><div id="ranking"></div></div></section>
+  <section id="audit" hidden><div class="card"><div class="lead"><h2>Actividad reciente</h2><button class="alt" data-export="audit">Descargar CSV</button></div><p>Hasta 200 eventos dentro del período elegido.</p><div id="events"></div></div></section>
+  <section id="settings" hidden><form class="card" id="settingsForm"><h2>Configuración del juego</h2>
+    <label class="check"><input type="checkbox" id="rankingEnabled"> Mostrar clasificación de jugadores</label>
+    <label class="check"><input type="checkbox" id="maintenance"> Pausar nuevas partidas sincronizadas</label>
+    <label>Mensaje de mantenimiento<input id="message" maxlength="300"></label><p>Las partidas abiertas pueden finalizar y el modo local sigue disponible.</p><button>Guardar configuración</button>
+  </form></section>
+  <section id="simulation" hidden><div class="card"><h2>Simulador de premios</h2><p>Escenario hipotético: no crea campañas, cupones ni descuentos reales.</p>
+    <form id="simulationForm"><div class="grid3" id="simulationFields"></div><p><button>Calcular simulación</button></p></form><div id="simulationResults"></div>
+    <p class="help">Las probabilidades de cupones pertenecen al modelo de ensayo original; el juego real solo entrega recompensas virtuales.</p>
+  </div></section>
+  <footer>Panel independiente de Dash · Los descuentos comerciales no están habilitados.</footer>
+ </main>
+</div>
+<dialog id="editDialog"><form id="editForm"><h2>Corregir apodo</h2><p id="editCurrent"></p><label>Nuevo apodo<input id="newAlias" minlength="3" maxlength="16" required></label><label>Motivo<input id="reason" minlength="8" maxlength="180" required></label><p class="help">El cambio queda registrado y no modifica las monedas.</p><div class="actions"><button type="button" class="alt" id="cancelEdit">Cancelar</button><button>Guardar</button></div></form></dialog>
+</body></html>

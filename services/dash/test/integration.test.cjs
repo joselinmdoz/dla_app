@@ -16,7 +16,7 @@ test('PostgreSQL, account bridge, economy and independence from DLA',async t=>{
   let db=database(connection);
   await db.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public');
   await migrate(db);await migrate(db);
-  const bridge=token(),nonce=token(),codes=new Map(),disabled=new Set();let subject='user-one',upstreamCalls=0;
+  const bridge=token(),nonce=token(),codes=new Map(),disabled=new Set(),admins=new Set(['admin-one']);let subject='user-one',upstreamCalls=0;
   const dla=http.createServer(async(req,res)=>{
     upstreamCalls++;
     const url=new URL(req.url,'http://localhost');
@@ -30,11 +30,11 @@ test('PostgreSQL, account bridge, economy and independence from DLA',async t=>{
     const b=JSON.parse(Buffer.concat(parts));
     if(url.pathname==='/api/dash/accounts'){
       res.writeHead(200,{'Content-Type':'application/json'});
-      res.end(JSON.stringify({accounts:b.subjects.map(subject=>({subject,active:!disabled.has(subject)}))}));return;
+      res.end(JSON.stringify({accounts:b.subjects.map(subject=>({subject,active:!disabled.has(subject),canManageDash:admins.has(subject)}))}));return;
     }
     const old=codes.get(b.code);codes.delete(b.code);
     if(!old||old.challenge!==createHash('sha256').update(b.verifier).digest('base64url')){res.writeHead(401);res.end('{}');return;}
-    res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({subject:old.subject}));
+    res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({subject:old.subject,canManageDash:admins.has(old.subject)}));
   });
   await new Promise(r=>dla.listen(0,'127.0.0.1',r));
   const cfg={origin:'http://127.0.0.1:0',dlaOrigin:'http://127.0.0.1:'+dla.address().port,
@@ -58,6 +58,12 @@ test('PostgreSQL, account bridge, economy and independence from DLA',async t=>{
     return {request,api,
       acceptCookies(values){for(const value of values){const [k,v]=value.split(';')[0].split('=');jar.set(k,v);}},
       async session(){session=await api('session');return session;},
+      async adminLogin(expected=303){
+        const a=await request('/auth/admin/login');assert.equal(a.status,303);
+        const b=await fetch(a.headers.get('location'),{redirect:'manual'});
+        const c=await request(b.headers.get('location'));assert.equal(c.status,expected,await c.text());
+        if(expected===303)session=await (await request('/panel-api/session')).json();
+      },
       async login(){
         const a=await request('/auth/login');assert.equal(a.status,303);
         const b=await fetch(a.headers.get('location'),{redirect:'manual'});
@@ -109,6 +115,28 @@ test('PostgreSQL, account bridge, economy and independence from DLA',async t=>{
       const x=await Promise.all([a.request('/api/preferences',order(state.rev,settings(state.profile))),b.request('/api/preferences',order(state.rev,settings(state.profile)))]);
       assert.deepEqual(x.map(r=>r.status).sort(),[200,409]);
     });
+    await t.test('independent panel enforces administrator grants and reads real PostgreSQL data',async()=>{
+      subject='user-one';const regular=client();await regular.adminLogin(403);
+      const forbidden=await regular.request('/panel-api/players',{search:''});assert.equal(forbidden.status,401);
+      subject='admin-one';const panel=client();await panel.adminLogin();
+      const html=await panel.request('/panel/');assert.equal(html.status,200);
+      const results=await panel.request('/panel-api/players',{search:'CorredorUno'});
+      assert.equal(results.status,200);const list=await results.json();assert.equal(list.players.length,1);
+      assert.equal(list.players[0].uid,uid);
+      const stats=await panel.request('/panel-api/stats',{from:0,to:Date.now()+1000});assert.equal(stats.status,200);
+      assert.equal((await stats.json()).summary.registered,1);
+      const noCsrf=await panel.request('/panel-api/players',{search:''},{headers:{'X-CSRF':'wrong'}});assert.equal(noCsrf.status,403);
+      const badOrigin=await panel.request('/panel-api/settings',{},{headers:{Origin:'https://evil.example'}});assert.equal(badOrigin.status,403);
+      const sim=await panel.request('/panel-api/simulate',{});assert.equal(sim.status,200);
+      const profile=await (await panel.request('/panel-api/alias',{uid})).json();
+      const rename={uid,rev:profile.rev,alias:'CorredorDos',reason:'Corrección solicitada',op:randomBytes(16).toString('hex')};
+      const saved=await panel.request('/panel-api/alias',rename);assert.equal(saved.status,200);
+      const repeated=await panel.request('/panel-api/alias',rename);assert.equal((await repeated.json()).repeated,true);
+      assert.equal((await a.api('profile',{})).identity.alias,'CorredorDos');
+      admins.delete('admin-one');await app.reconcile();
+      assert.equal((await panel.request('/panel-api/players',{search:''})).status,401);
+      subject='user-one';
+    });
     await t.test('restart retains sessions, profiles, reservations and idempotent start',async()=>{
       const before=await a.api('profile',{});
       const cmd={rev:before.rev,op:token(),settings:settings(before.profile),rules:'10.0',equal:false};
@@ -146,8 +174,10 @@ test('PostgreSQL, account bridge, economy and independence from DLA',async t=>{
     await t.test('DLA outage does not prevent sessions, profile changes or finishing races',async()=>{
       subject='user-disabled';const suspended=client();await suspended.login();disabled.add(subject);
       await app.reconcile();await suspended.api('profile',{},401);
+      admins.add('admin-one');subject='admin-one';const panel=client();await panel.adminLogin();
       await new Promise(r=>dla.close(r));const count=upstreamCalls;
       await app.reconcile();
+      assert.equal((await panel.request('/panel-api/stats',{from:0,to:Date.now()+1000})).status,200);
       assert.equal((await a.session()).user.uid,uid);
       const state=await a.api('profile',{});
       const start=await a.api('start',{rev:state.rev,op:token(),settings:settings(state.profile),rules:'10.0',equal:false});

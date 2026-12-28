@@ -11,6 +11,8 @@ import { StickyCTA } from "@/components/sticky-cta"
 import { ServiceLinksFloating } from "@/components/service-links-floating"
 import { LandingContentProvider } from "@/hooks/use-landing-content"
 import { getLandingContentServer, getSiteSettings, getStructuredDataFromContent } from "@/lib/site-settings"
+import { getCurrentUser } from "@/lib/auth"
+import { canAccessAdminPanel, getFirstAccessibleAdminPath } from "@/lib/admin-permissions"
 
 // El contenido del landing se administra desde la base de datos. No debe
 // quedar prerenderizado con los valores que existían al construir la imagen.
@@ -18,8 +20,18 @@ export const dynamic = "force-dynamic"
 export const revalidate = 0
 
 export default async function Home() {
-  const content = await getLandingContentServer()
-  const settings = await getSiteSettings()
+  const [content, settings, user] = await Promise.all([
+    getLandingContentServer(),
+    getSiteSettings(),
+    getCurrentUser(),
+  ])
+  const headerUser = user ? {
+    name: user.name,
+    email: user.email,
+    adminEntryPath: canAccessAdminPanel(user.role, user.permissions)
+      ? getFirstAccessibleAdminPath(user.role, user.permissions)
+      : null,
+  } : null
   const structuredData = getStructuredDataFromContent(content.seo.structuredDataJson)
 
   return (
@@ -32,7 +44,7 @@ export default async function Home() {
       ) : null}
       <LandingContentProvider initialContent={content} initialSettings={settings}>
         <main className="min-h-screen bg-background">
-          <Header />
+          <Header initialUser={headerUser} />
           <Hero />
           <FeatureCards />
           <MenuSection />

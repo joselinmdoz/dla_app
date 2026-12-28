@@ -1,4 +1,6 @@
 import { LoginForm } from '@/components/login-form'
+import Link from 'next/link'
+import { ArrowLeft } from 'lucide-react'
 
 export default function LoginPage() {
   return (
@@ -15,6 +17,12 @@ export default function LoginPage() {
 
         <div className="bg-card border rounded-lg p-6 shadow-sm">
           <LoginForm />
+        </div>
+        <div className="text-center">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Volver a la web de DLA
+          </Link>
         </div>
       </div>
     </div>

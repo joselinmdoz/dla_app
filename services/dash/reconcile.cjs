@@ -6,7 +6,7 @@ function reconciler(db,config,audit) {
     if(running)return;
     running=true;
     try{
-      const subjects=(await db.query(`SELECT subject FROM identities ORDER BY subject`)).rows.map(r=>r.subject);
+      const subjects=(await db.query(`SELECT subject FROM identities UNION SELECT subject FROM panel_sessions ORDER BY subject`)).rows.map(r=>r.subject);
       for(let offset=0;offset<subjects.length;offset+=100){
         const batch=subjects.slice(offset,offset+100);
         let response;
@@ -22,6 +22,7 @@ function reconciler(db,config,audit) {
             const result=await db.query('UPDATE identities SET dla_disabled=$1 WHERE subject=$2 AND dla_disabled<>$1',
               [!account.active,account.subject]);
             if(!account.active)await db.query('DELETE FROM sessions WHERE subject=$1',[account.subject]);
+            if(!account.active||account.canManageDash!==true)await db.query('DELETE FROM panel_sessions WHERE subject=$1',[account.subject]);
             if(result.rowCount)await audit('DLA','cuenta.conciliada',{subject:account.subject,active:account.active});
           }
         });

@@ -22,6 +22,7 @@ async function readJson(req) {
 const equal=(a,b)=>timingSafeEqual(Buffer.from(hash(a)),Buffer.from(hash(b)));
 function createApp(config,{db=database(config.databaseUrl)}={}) {
   const acc=accounts(db,config),prizes=rewards(db),game=storage(db,prizes,Date.now,config.nonceSecret);
+  const panel=require('./panel.cjs').makePanel(db,game,prizes);
   const reconcile=require('./reconcile.cjs').reconciler(db,config,prizes.audit);
   const reconciliation=setInterval(reconcile,300000);reconciliation.unref();
   const root=path.join(__dirname,'game/web/dash');
@@ -37,6 +38,7 @@ function createApp(config,{db=database(config.databaseUrl)}={}) {
     for(const [key,b] of buckets)if(b.until<=Date.now())buckets.delete(key);
     db.query('DELETE FROM sessions WHERE expires<$1',[Date.now()]).catch(()=>{});
     db.query('DELETE FROM login_attempts WHERE expires<$1',[Date.now()]).catch(()=>{});
+    db.query('DELETE FROM panel_sessions WHERE expires<$1',[Date.now()]).catch(()=>{});
   },60000);cleanup.unref();
   const send=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data));};
   const go=(res,where)=>{res.writeHead(303,{Location:where});res.end();};
@@ -91,10 +93,11 @@ function createApp(config,{db=database(config.databaseUrl)}={}) {
         });
         return send(res,200,result);
       }
-      if(name==='/auth/login'){
+      if(name==='/auth/login'||name==='/auth/admin/login'){
         check(req.method==='GET',405);limit('login',60);
+        const purpose=name==='/auth/admin/login'?'admin':'player';
         const state=token(),verifier=token();
-        await db.query('INSERT INTO login_attempts VALUES($1,$2,$3)',[hash(state),verifier,Date.now()+600000]);
+        await db.query('INSERT INTO login_attempts(state_hash,verifier,expires,purpose) VALUES($1,$2,$3,$4)',[hash(state),verifier,Date.now()+600000,purpose]);
         setCookie(res,stateName,state,600,config.secure);
         const to=new URL('/api/dash/authorize',config.dlaOrigin);
         to.searchParams.set('state',state);to.searchParams.set('challenge',createHash('sha256').update(verifier).digest('base64url'));
@@ -105,7 +108,7 @@ function createApp(config,{db=database(config.databaseUrl)}={}) {
         const state=url.searchParams.get('state'),code=url.searchParams.get('code');
         check(typeof state==='string'&&/^[\w-]{43}$/.test(state)&&typeof code==='string'&&/^[\w-]{43}$/.test(code)
           &&equal(cookie(req,stateName),state),403,'Inicio de sesión no válido. Vuelve a entrar desde el juego.');
-        const pending=(await db.query('DELETE FROM login_attempts WHERE state_hash=$1 AND expires>$2 RETURNING verifier',[hash(state),Date.now()])).rows[0];
+        const pending=(await db.query('DELETE FROM login_attempts WHERE state_hash=$1 AND expires>$2 RETURNING verifier,purpose',[hash(state),Date.now()])).rows[0];
         check(pending,403,'El acceso venció. Vuelve a iniciar sesión.');
         let response;
         try{response=await fetch(new URL('/api/dash/token',config.dlaOrigin),{method:'POST',redirect:'error',
@@ -115,6 +118,11 @@ function createApp(config,{db=database(config.databaseUrl)}={}) {
         }
         check(response.ok,401,'DLA no pudo confirmar la cuenta. Inicia sesión otra vez.');
         const user=await response.json();check(typeof user.subject==='string'&&user.subject.length>0&&user.subject.length<=128,502);
+        if(pending.purpose==='admin'){
+          check(user.canManageDash===true,403,'Tu cuenta no tiene el permiso DLA Dash.');
+          await db.tx(async()=>{await acc.logoutAdmin(req,res);await acc.issueAdmin(res,user.subject);await prizes.audit(user.subject,'panel.sesion.inicio',{});});
+          setCookie(res,stateName,'',0,config.secure);return go(res,'/panel/');
+        }
         await db.tx(async()=>{
           // The code exchange has just revalidated this user at DLA; manual game suspension remains intact.
           await db.query('UPDATE identities SET dla_disabled=false WHERE subject=$1',[user.subject]);
@@ -123,6 +131,27 @@ function createApp(config,{db=database(config.databaseUrl)}={}) {
           await prizes.audit(user.subject,'sesion.inicio',{});
         });
         setCookie(res,stateName,'',0,config.secure);return go(res,'/dash/');
+      }
+      if(name.startsWith('/panel-api/')){
+        const route=name.slice('/panel-api/'.length);
+        check(!url.search,400);
+        check(req.method==='POST'||(req.method==='GET'&&route==='session'),405);
+        check(!req.headers['sec-fetch-site']||req.headers['sec-fetch-site']==='same-origin',403);
+        const session=await acc.verifyAdmin(req);
+        if(route==='session')return send(res,200,{user:session?{subject:session.subject}:null,csrf:session?.csrf||'',expires:session?.until||0});
+        check(req.headers.origin===config.origin,403,'Origen no válido.');
+        check(session,401,'Inicia sesión con una cuenta autorizada.');
+        check(equal(req.headers['x-csrf']||'',session.csrf),403,'La sesión cambió. Recarga el panel.');
+        limit('panel:'+session.sid,180);
+        const body=await readJson(req);
+        if(route==='logout'){
+          fields(body,[]);await acc.logoutAdmin(req,res);return send(res,200,{ok:true});
+        }
+        const result=await db.tx(async()=>{
+          const current=await acc.verifyAdmin(req);check(current?.sid===session.sid,401,'Sesión vencida.');
+          return panel.handle(route,body,current);
+        });
+        return send(res,200,result);
       }
       if(name.startsWith('/api/')){
         const route=name.slice(5);limit('api',2400);
@@ -177,6 +206,13 @@ function createApp(config,{db=database(config.databaseUrl)}={}) {
         });return send(res,200,result);
       }
       check(req.method==='GET'||req.method==='HEAD',405);
+      if(name==='/panel')return go(res,'/panel/');
+      if(name==='/panel/'||name==='/panel/index.html'||name==='/panel/panel.js'||name==='/panel/panel.css'){
+        const file=name==='/panel/'?'index.html':name.slice('/panel/'.length);
+        const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
+        const data=await fs.promises.readFile(path.join(__dirname,'panel',file));
+        res.writeHead(200,{'Content-Type':mime[path.extname(file)]});return res.end(req.method==='HEAD'?undefined:data);
+      }
       if(name==='/'||name==='/dash')return go(res,'/dash/');
       const file=name==='/dash/'?'index.html':name.slice('/dash/'.length);
       check(name.startsWith('/dash/')&&/^(?:(?:assets|src|vendor)\/)?[\w.-]+$/.test(file),404);
