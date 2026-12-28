@@ -1,5 +1,4 @@
 @font-face{font-family:Outfit;src:url("/dash/assets/outfit-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
-#login{width:min(480px,90vw);margin:12vh auto}#login h1{margin-top:20px}.loginLink{display:inline-block;margin-top:15px;padding:12px 18px;border-radius:10px;background:#ffbf29;color:#121723;text-decoration:none}#notice{padding:12px;background:#dcf5ec;color:#096d55;border-radius:10px}.panel-actions{display:flex;gap:6px;flex-wrap:wrap}.panel-results{margin-top:18px}.panel-results p{color:#121723}#editDialog{max-width:480px;width:calc(100% - 32px)}#editForm{display:grid;gap:14px}
 @font-face{font-family:Outfit;src:url("/dash/assets/outfit-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:Runner;src:url("/dash/assets/barlow-condensed-latin-900-italic.woff2") format("woff2");font-weight:900;font-style:italic;font-display:swap}
 :root{color-scheme:light;--ink:#121723;--navy:#20283b;--paper:#f3f4f7;--sun:#ffbf29;--muted:#5c6679;--line:#e1e4eb;--green:#096d55;--red:#a82a35;--pad:clamp(18px,2.25vw,34px)}

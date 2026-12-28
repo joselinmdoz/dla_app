@@ -84,6 +84,7 @@ async function saveProfile(){
   error(account.alias&&!input?'Para ocultar las marcas conserva el apodo y desmarca la casilla.':'Escribe un apodo de 3 a 16 caracteres que empiece por una letra.');
   return
  }
+ if(!validRegion(team))return error('Selecciona la provincia que deseas representar.');
  const price=account.alias===input?0:account.price;
  if(price>prefs.coins)return error('Te faltan '+fmt(price-prefs.coins)+' monedas para cambiar el apodo.');
  const data={alias:input,team,visible:$('boardVisible').checked,price};
@@ -134,7 +135,7 @@ function resultForSharing(){
   alias,province:!privateRun&&validRegion(prefs.team)?districts[prefs.team]:'',
   map:districts[run.area],hero:names[run.logbook?.hero??selected],
   points:fmt(run.equal?skillScore(run):run.score),meters:fmt(run.d),cup:!!run.equal,
-  url:'https://dlaenvios.com/dash/'
+  url:'https://dash.dlaenvios.com/'
  }
 }
 async function renderResultCard(data){

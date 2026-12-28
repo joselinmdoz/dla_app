@@ -29,9 +29,16 @@ const available=i=>entitled(i);
 function timeLabel(seconds){
  let t=max(0,Math.floor(seconds+1e-7));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
 }
+const guestBook=new Map();
+function legacyProfile(){
+ for(const key of [keyName,keyName+'.backup']){
+  try{const data=JSON.parse(localStorage.getItem(key));if(validV6(data))return data}catch{}
+ }
+ return null
+}
 function readSave(k){
  let raw;
- try{raw=localStorage.getItem(k)}catch{persistent=false;return null}
+ try{raw=guestBook.get(k)}catch{persistent=false;return null}
  try{return JSON.parse(raw||'null')}catch{return null}
 }
 let lastWrite=null;
@@ -80,14 +87,14 @@ function storePrefs(sale=false){
   if(sale&&currentProfile()?.stamp!==lastWrite?.stamp)return false;
   if(!sale){
    reconcile();
-   if(persistent&&lastWrite&&JSON.stringify(prefs)===JSON.stringify(lastWrite)&&localStorage.getItem(keyName)===JSON.stringify(lastWrite))return true
+   if(persistent&&lastWrite&&JSON.stringify(prefs)===JSON.stringify(lastWrite)&&guestBook.get(keyName)===JSON.stringify(lastWrite))return true
   }
   const oldStamp=prefs.stamp,oldRev=prefs.revision;
   prefs.revision++;prefs.stamp=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   const json=JSON.stringify(prefs);
-  try{localStorage.setItem(keyName,json)}catch(error){prefs.revision=oldRev;prefs.stamp=oldStamp;throw error}
+  try{guestBook.set(keyName,json)}catch(error){prefs.revision=oldRev;prefs.stamp=oldStamp;throw error}
   lastWrite=JSON.parse(json);persistent=true;
-  try{localStorage.setItem(keyName+'.backup',json)}catch{}
+  try{guestBook.set(keyName+'.backup',json)}catch{}
   return true
  }catch{persistent=false;return false}
 }
@@ -217,6 +224,11 @@ function loadProgress(){
  renewRights();openMissions();
  if(available(src?.city))prefs.city=src.city;
  if(src&&(!live||live.fragments===undefined))storePrefs()
+}
+for(const base of [keyName,cuba5,cuba4,oldKey,'dlaDash.caribe.v1'])for(const suffix of ['','.backup']){
+ const key=base+suffix;
+ try{const value=localStorage.getItem(key),archive='dlaDash.archivo.v102.'+key;
+ if(value!==null&&localStorage.getItem(archive)===null)localStorage.setItem(archive,value)}catch{}
 }
 loadProgress();
 
@@ -509,3 +521,4 @@ function updateProgress(force=false){
  }
 }
 function saveProgress(){updateProgress(true)}
+

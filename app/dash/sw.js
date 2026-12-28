@@ -1,11 +1,12 @@
 // Generado por node qa/build-pwa.cjs. Las partidas se guardan fuera de esta caché.
 'use strict';
-const RELEASE='8a8073d6a0ad1a247411';
+const RELEASE='bffb8d9c874ce5bd60ff';
 const FILES={
- "index.html": "e12d085aaa5d73a13eb525de783e10a738dcfa7c73fe5da28c44664ecbe6bf91",
+ "index.html": "0cb9506b4032f72c5ec60e59398946360af09015f5ffba00205cbe5cce8e26d9",
  "manifest.webmanifest": "8c37c935f01c8e753f47ba31d7b7fda4a34f386baf6f4a87a7953005eb120080",
  "assets/icon180.png": "e49d057b7f5086a3ba12c7f8807535c43529dd7089a6dbd6a3d3742ce625dc7c",
  "assets/style.css": "c1e6de4959c484952b205f9a720113c60b5879b89435cb8401a5a09d3776ca6d",
+ "assets/acceso.css": "f5649fa6fdcf8a90e9b16759d3b4324abfbc4a2dd456b1e8b2976350874f2689",
  "assets/coleccion.css": "548c0dc7a92de73c87623c7c2acb048c2b526c03a8ed222d7a1bf7992418bf33",
  "assets/title.svg": "b22ade6bc2dff6f6c4ca6fcd49ecf4389e6f6f5bd4938892c7d78366d7c050ad",
  "assets/bienvenida.webp": "5ae55af64c4930f6cdefa7660fe8dc56d398be3f76ecd1fe200c366cee15563b",
@@ -38,7 +39,7 @@ const FILES={
  "src/runner.js": "7f1dcf87607f10b3d6cb999ebe57329552f4cd9bcedc8ad0964796153a2c1b6f",
  "src/misiones.js": "5ffcf9eff6a06a2317a1dfbea465058461f126fcd758828ad9f3fc512d0bbe8f",
  "src/perfil.js": "09ed7ac30c406a449f66ae41ad97f9a7eb50745e038e52fac76fa46f0e5345bb",
- "src/progress.js": "5137fc31564369c3d9812b9c0ecf12b3a02b51ab959f34b9a4baa12c14b8a915",
+ "src/progress.js": "64b6d712ef19eb8251359a23a1538e55d9a997639e2e5f500dd9cb7edb66e9ca",
  "src/taller.js": "cb35f5a35f69c07b5c2f031caa04803f53a6f8b5dbd1ade3c584c3d4fc12c687",
  "src/passport.js": "b3721bd195b7b53f1eb8223b1512d2a4d7fe4eada62fbe03b06b703101de9817",
  "src/hechicera.js": "069430dee0d4139d369891801e7f3f0ce39714653e79f8d477f412df76b196a5",
@@ -47,9 +48,10 @@ const FILES={
  "src/bici.js": "62fee3d00f29c962a2bc1645161ea32cee9706effd872e8b103e5208d72ba60c",
  "src/skins.js": "436d1c8124dc382fa9936bf45ff9cebe15e33547ddc5bf1fa113116553c3820c",
  "src/coleccion.js": "b1df94eeb938ce97c4e8615e16443877fea8232d460ac312b7a8c320838bfda0",
- "src/ranking.js": "3bc612b4afa18f3e681f185f454426f53712ee3498efaab6e68ac7e8b026d6f4",
- "src/cuenta.js": "d8cd0793868e13420ff55edbd4874148f365326cd589527d837c7ca6cbd72ec6",
- "src/game.js": "a67435638f475b32108031b75d73fd2d8ff28e1832d853900b02ebe667ca1e55",
+ "src/ranking.js": "f573ad79eb457bc2b4b8cf37134a8333f76c4c1977fe17fbcbb9078ad1354954",
+ "src/cuenta.js": "235607780c96b7cecb72ad900340707e952f8e78b66936212f274fcfb721d761",
+ "src/acceso.js": "6f88b07915a6de16b6f1ad3dc212ef875c9e7490824890ad303dcb88ed0d628c",
+ "src/game.js": "c92f648411de8e1169271b37a5915b9bbcbaacb56d3bfca9b0b21ab425985f7f",
  "src/pwa.js": "f7a6da3051d46d69ec91039d8be4ff287260b5b27f147643cd7cf4e818fd2034",
  "assets/barlow-condensed-latin-900-italic.woff2": "f3f44d5a3e862ea8fe9aedd01f15d6530c5055c49b0ced8bd45b585f1922c4f1",
  "assets/icon-maskable.png": "77c0141aeaf786a18bb00bb4f32e3c8af125f9b8bec7f73e08c6aa1495a7fd38",
@@ -72,7 +74,8 @@ const FILES={
  "assets/mapa8.webp": "a5147482d6de7e10ca248e8357394ab06952a75a677cd1b50bbdca0135b15f8f",
  "assets/mapa9.webp": "7ae28fc16b2807415bbaa2ff3fd57bcd31db0238d06abe984114c324911ae83a",
  "assets/outfit-latin-500-normal.woff2": "9b044dce8848d629fe9f7fd8b93422aeb84959a5332ba5b6b5813d1c85df59b0",
- "assets/outfit-latin-700-normal.woff2": "5d052120cf7c7a97ca65c1fa1066f045e01aa6c9fed7da1b312eba4fd975f158"
+ "assets/outfit-latin-700-normal.woff2": "5d052120cf7c7a97ca65c1fa1066f045e01aa6c9fed7da1b312eba4fd975f158",
+ "assets/share.jpg": "ea17ef3401a6c2b8edfbe51069abe510c2ca40cf3577515b26f42699339ca660"
 };
 const ROOT=self.registration.scope;
 const PREFIX='dla-dash-'+encodeURIComponent(new URL(ROOT).pathname)+'@';
