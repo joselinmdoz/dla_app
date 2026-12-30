@@ -17,7 +17,7 @@ ui.innerHTML=`
 <section class="screen" id="home">
  <div class="top">
   <div class="row"><button id="records" class="pill" title="Récords y estadísticas">${svg('trophy')}<span><small>Récord</small><b id="best">0</b></span></button><button id="shop" class="pill" title="Mejora tus potenciadores">${svg('coin')}<span><small>Taller DLA</small><b id="bank">0</b></span>${svg('next')}</button><button id="mission" class="pill"></button></div>
-  <div class="row tools">${circle('share','share','Compartir el juego')}${hasFullscreen()?circle('expand','full','Pantalla completa'):''}${circle('pad','help','Cómo jugar')}${circle('sound','audio','Sonido')}${circle('gear','settings','Ajustes')}</div>
+  <div class="row tools"><button id="miPerfil" class="circle">Perfil</button>${circle('share','share','Compartir el juego')}${hasFullscreen()?circle('expand','full','Pantalla completa'):''}${circle('pad','help','Cómo jugar')}${circle('sound','audio','Sonido')}${circle('gear','settings','Ajustes')}</div>
  </div>
  <button class="agenda" id="agenda" aria-label="Ver las misiones activas"></button>
  <nav id="dock" aria-label="Colección y competición">
@@ -125,7 +125,7 @@ function finish(){
  resultCard()
 }
 function settings(){
- openCard('settings','Ajustes','<span class="tiny">DLA Dash V10.1 · Calidad gráfica</span><div class="choice">'+['Ligera','Media','Alta'].map((s,i)=>'<button class="'+(prefs.quality===i?'on':'')+'" id="q'+i+'">'+s+'</button>').join('')+'</div>'+
+ openCard('settings','Ajustes','<span class="tiny">DLA Dash V10.2 · Calidad gráfica</span><div class="choice">'+['Ligera','Media','Alta'].map((s,i)=>'<button class="'+(prefs.quality===i?'on':'')+'" id="q'+i+'">'+s+'</button>').join('')+'</div>'+
  ['music','fx'].map((key,i)=>'<label class="row">'+(i?'Efectos':'Música')+'<input type="range" id="'+key+'" min="0" max="100" value="'+prefs[key]+'"></label>').join('')+
  (mode==='home'?btn('replay','Ver la travesura de '+(selected?'Leo':'Dani')):'')+
  btn('muteSet',prefs.mute?'Activar sonido':'Silenciar')+(!persistent?'<p>El navegador ha bloqueado el guardado local.</p>':'')+btn('back','Listo',true))
@@ -249,5 +249,5 @@ function frame(stamp){
  requestAnimationFrame(frame)
 }
 toHome();draw(0);lastStamp=performance.now();requestAnimationFrame(frame);
-window.removeEventListener('error',startupError);$('loading').remove();dashAccount.boot();
+window.removeEventListener('error',startupError);$('loading').remove();dashAccount.boot().finally(dashEntry.ready);
 

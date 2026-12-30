@@ -4,7 +4,7 @@
 globalThis.dashAccount=(()=>{
  const configured=document.querySelector('meta[name="dla-api"]')?.content||'';
  const lab=['127.0.0.1','localhost'].includes(location.hostname)&&new URLSearchParams(location.search).get('cuenta')==='1';
- const api=lab?'/api/':/^\/(?:[a-zA-Z0-9_-]+\/)+$/.test(configured)&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname))?configured:'';
+ const api=lab?'/api/':/^\/(?:[a-zA-Z0-9_-]+\/)+$/.test(configured)&&location.protocol==='https:'?configured:'';
  const offline=new URLSearchParams(location.search).get('invitado')==='1';
  let active=false,busy=false,session,state,live,waiting,saveTimer,flushPromise,qrReady;
  let checking=false,syncTimer=0,connectedAsGuest=false,profileOffered=false;
@@ -50,7 +50,7 @@ globalThis.dashAccount=(()=>{
   return data
  }
  function errorView(e){
-  if(session&&[401,403].includes(e.status)){
+  if(session&&state&&[401,403].includes(e.status)){
    // Una sesión nueva nunca continúa sobre la interfaz del titular anterior.
    // pagehide conserva el final por cuenta antes de vaciar la memoria.
    clearInterval(syncTimer);clearInterval(watch);clearTimeout(saveTimer);
@@ -118,8 +118,7 @@ globalThis.dashAccount=(()=>{
    toHome();
    if(!profileOffered&&player()&&!state.identity.alias){
     profileOffered=true;
-    if(session.linkable&&!state.rev)accountPanel();
-    else showProfile(true)
+    showProfile(true)
    }
   }
  }
@@ -128,9 +127,10 @@ globalThis.dashAccount=(()=>{
   active=true;
   await work(async()=>{
    const fresh=await request('session');
-   if(!fresh.user&&!lab){active=false;connectedAsGuest=true;return}
+   if(!fresh.user){active=false;connectedAsGuest=true;return}
    if(fresh.user&&fresh.rules!==dashEconomy.version)throw Error('El juego y el servidor tienen versiones distintas. Actualiza el juego.');
-   if(!['guest','player'].includes(fresh.user?.role))throw Object.assign(Error('Elige una cuenta de jugador para entrar.'),{status:401});
+   if(fresh.user?.role==='guest'){active=false;connectedAsGuest=true;return}
+   if(fresh.user?.role!=='player')throw Object.assign(Error('Elige una cuenta de jugador para entrar.'),{status:401});
    session=fresh;
    try{waiting=JSON.parse(localStorage.getItem(cacheKey())||'null')}catch{waiting=null}
    await recover()
@@ -144,6 +144,7 @@ globalThis.dashAccount=(()=>{
   try{
    const fresh=await request('session');
    if(busy||seq!==readSeq)return;
+   if(connectedAsGuest&&fresh.user?.role==='guest')return;
    if(fresh.user?.uid!==session?.user?.uid||fresh.user?.role!==session?.user?.role||fresh.user&&fresh.csrf!==session.csrf){
     if(connectedAsGuest&&mode!=='home')return;
     $('card').replaceChildren();ui.hidden=true;location.reload();return
@@ -252,7 +253,7 @@ globalThis.dashAccount=(()=>{
   const empty=history?'Cuando abras cajas verás aquí tus premios.':!active?'Las monedas y las fichas se guardan en este navegador. Los cupones requieren una cuenta verificada.':!player()?'El invitado solo obtiene premios virtuales.':'No hay cupones en esta sección.';
   const terms=w.terms;
   const rules=terms?'<details class="conditions"><summary>Bases del ensayo</summary><p>'+escape(terms.name)+' · '+fmtWhen(terms.start)+' – '+fmtWhen(terms.end)+'</p><p>'+escape(terms.rules)+'</p><p>'+escape(terms.eligibility)+'</p><p>'+escape(terms.terms)+'</p><p>Se requiere una carrera normal de cuenta, finalizada sin abandonar, con 30 s, 12 filas y 6 controles como mínimo. La Copa solo da premios virtuales. Monedas '+(terms.weights[0]/1000)+' % · Fichas '+(terms.weights[1]/1000)+' %<br>'+terms.available.map(x=>escape(x.box)+' · '+x.weight/1000+' %').join('<br>')+'</p><p>Si se agota una categoría, su peso pasa a monedas. Sin compras ni valor real.</p></details>':'';
-  openCard('wallet','Mis recompensas',panelClose()+'<button class="profileBar" id="accountPanel">'+shortName()+(active?' · Perfil sincronizado':' · Perfil local')+svg('next')+'</button>'+
+  openCard('wallet','Mis recompensas',panelClose()+'<button class="profileBar" id="accountPanel">'+shortName()+(active?' · Laboratorio privado':' · Perfil local')+svg('next')+'</button>'+
    '<div class="studioLine rewardBalance"><span>'+svg('coin')+fmt(prefs.coins)+'</span><span>'+svg('ticket')+fmt(dashEconomy.total(prefs))+' fichas</span><span>'+svg('box')+fmt(pendingCount())+'</span></div>'+
    '<nav class="rewardTabs">'+tabs+'</nav>'+
    (rows.length?(history?timeline:coupon(rows[0])):'<div class="emptyReward">'+svg('ticket')+'<p>'+empty+'</p></div>')+
@@ -260,9 +261,10 @@ globalThis.dashAccount=(()=>{
   const canvas=$('card').querySelector('canvas');if(canvas)qrCode(canvas,rows[0].code)
  }
  function accountPanel(){
-  const local=currentProfile();
-  const intro=player()?'Perfil sincronizado. Las monedas y las cajas se confirman al verificar cada partida.':active?'Invitado verificable · Podrás vincular esta partida a una cuenta vacía en este navegador durante siete días.':'Tus partidas se guardan en este navegador. Los premios comerciales están desactivados.';
+  const local=legacyProfile();
+  const intro=player()?'Perfil sincronizado. Solo los resultados verificados participan en el ensayo privado.':active?'Invitado verificable · Podrás vincular esta partida a una cuenta vacía en este navegador durante siete días.':'Tu partida de invitado es temporal. Los premios comerciales están desactivados.';
   let html='<p>'+intro+'</p>';
+  if(player())html+='<p><b>'+escape(state.identity.alias||'Sin apodo')+'</b> · '+escape(districts[prefs.team]||'Sin provincia')+'</p><p>Cuenta DLA · '+(navigator.onLine?'Última revisión recibida '+state.rev:'Sin conexión')+'</p><p>Récord '+fmt(prefs.record)+' · '+fmt(prefs.stats.meters)+' metros</p>';
   if(prefs.tickets)html+='<p>'+fmt(prefs.tickets)+' tickets anteriores. Conservan su poder de canje en Skins.</p>';
   if(player()&&mode==='home')html+=btn('profile',state.identity.alias?'Editar perfil público':'Elegir apodo y provincia');
   if(active){
@@ -276,7 +278,6 @@ globalThis.dashAccount=(()=>{
   }else if(connectedAsGuest){
    html+='<p>Puedes empezar una partida vinculable en este navegador. Los datos de la partida local se conservan por separado.</p>'+btn('onlineGuest','Jugar como invitado vinculable')
   }else if(location.hostname==='127.0.0.1'&&location.port==='8787')html+=btn('portal','Abrir laboratorio');
-  if(api&&!player())html+=btn('dlaLogin','Entrar con mi cuenta DLA',true);
   openCard('account','Mi perfil',panelClose()+html+btn('wallet','Mis recompensas'))
  }
  async function refreshWallet(){
@@ -311,10 +312,10 @@ globalThis.dashAccount=(()=>{
    return true
   }
   if(id==='profile'&&dialog==='account'&&player()&&mode==='home'){showProfile();return true}
-  if(id==='accountPanel'){accountPanel();return true}
-  if(id==='dlaLogin'){location.assign('/auth/login');return true}
+  if(id==='miPerfil'){if(player())accountPanel();else dashEntry.open();return true}
+  if(id==='accountPanel'){if(player())accountPanel();else dashEntry.open();return true}
   if(id==='portal'){location.assign('/');return true}
-  if(id==='onlineGuest'&&connectedAsGuest){work(async()=>{await request('guest/verified',{});location.reload()});return true}
+  
   if(id==='goOffline'){location.replace('./?invitado=1');return true}
   if(!active)return false;
   if(mode==='pause'&&live&&['exit','retry'].includes(id)){finish(true,id==='retry');return true}
@@ -350,7 +351,7 @@ globalThis.dashAccount=(()=>{
    work(async()=>{
     if(id==='linkNow'){apply(await request('link',{confirm:true}));session=await request('session');profileOffered=false}
     else{
-     const local=currentProfile();
+     const local=legacyProfile();
      if(!local)throw Error('No se encontró un perfil de invitado.');
      apply(await action('archive',{metres:local.stats.meters,best:local.record,goals:local.done.length,runs:local.stats.runs,hero:local.actor,city:local.city}))
     }
@@ -363,6 +364,7 @@ globalThis.dashAccount=(()=>{
   if(!document.hidden){if(dialog==='wallet')refreshWallet();else checkSession()}
   else if(active&&saveTimer&&!busy)flush().catch(errorView)
  });
+ window.addEventListener('offline',()=>{if(dialog==='account'&&player())accountPanel()});
  window.addEventListener('focus',checkSession);
  window.addEventListener('online',()=>{if(dialog==='wallet')refreshWallet();else checkSession()});
  window.addEventListener('pagehide',()=>{
@@ -385,3 +387,6 @@ globalThis.dashAccount=(()=>{
    return total
   },'Abriendo tus cajas…'))||'storage'}
 })();
+
+
+

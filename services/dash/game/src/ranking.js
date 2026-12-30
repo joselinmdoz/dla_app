@@ -25,7 +25,7 @@ function showRanking(verified=null){
  }).join('');
  const account=dashAccount.identity;
  const label=verified?(aliasOf(account.alias)||'Elegir apodo')+(account.alias&&!account.visible?' · Oculto':''):dashAccount.active?'Invitado':aliasOf(prefs.alias)||'Elegir apodo local';
- openCard('ranking','Ranking de Cuba',panelClose()+'<div class="localOnly">'+(verified?'Clasificación · Marcas verificadas':dashAccount.active?'Invitado · Fuera de competición':'Marcas locales · Sin verificar')+'</div>'+
+ openCard('ranking','Ranking de Cuba',panelClose()+'<div class="localOnly">'+(verified?'Ensayo privado · Marcas verificadas':dashAccount.active?'Invitado · Fuera de competición':'Marcas locales · Sin verificar')+'</div>'+
  '<button id="profile" class="profileBar"><span>'+label+' · '+(validRegion(prefs.team)?districts[prefs.team]:'Sin representación')+'</span>'+svg('next')+'</button>'+
  leagueSwitch('board',['Por mapa','Provincias','Individual'],boardKind)+
  leagueSwitch('period',['Histórico','Mes','Semana'],boardPeriod)+
@@ -50,12 +50,12 @@ function showProfile(first=false){
  const teamHint=lock?'Representación fija hasta el '+new Date(lock).toLocaleDateString('es',{timeZone:'UTC',dateStyle:'long'})+' a las 00:00 UTC.':
    'Puedes correr en cualquier mapa.'+(registered?' Tras competir por una provincia, se mantiene hasta que cierren la semana y el mes en UTC.':'');
  openCard('profile',first?'Tu apodo':'Mi equipo',panelClose()+
-  '<div class="localOnly">'+(registered?'Clasificación de jugadores · Opcional':'Perfil local')+'</div>'+
+  '<div class="localOnly">'+(registered?'Ranking privado · Opcional':'Perfil local')+'</div>'+
   '<div id="identityForm"><p>'+intro+'</p>'+
   '<label>Apodo de juego<input id="alias" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="Tu apodo" maxlength="16"></label>'+
   '<p>'+rules+'</p><label>Provincia representada<select id="province" '+(lock?'disabled':'')+'>'+territoryOptions(prefs.team,'Sin representación')+'</select></label>'+
   '<p>'+teamHint+'</p>'+
-  (registered?'<label><input id="boardVisible" type="checkbox" '+(free||account.visible?'checked':'')+'> Mostrar mi apodo y mis marcas a los demás jugadores</label>':'')+
+  (registered?'<label><input id="boardVisible" type="checkbox" '+(free||account.visible?'checked':'')+'> Mostrar mi apodo y mis marcas a los jugadores del ensayo</label>':'')+
   '</div><div id="reviewAlias" hidden></div><p id="aliasMessage" role="status"></p>'+
   '<div id="saveProfileButtons">'+btn('saveAlias',free?'Elegir gratis':'Guardar',true)+(first?btn('omitProfile','Jugar sin apodo'):btn('back','Cancelar'))+'</div>');
  $('alias').value=registered?account.alias:prefs.alias;
@@ -84,6 +84,7 @@ async function saveProfile(){
   error(account.alias&&!input?'Para ocultar las marcas conserva el apodo y desmarca la casilla.':'Escribe un apodo de 3 a 16 caracteres que empiece por una letra.');
   return
  }
+ if(!validRegion(team))return error('Selecciona la provincia que deseas representar.');
  const price=account.alias===input?0:account.price;
  if(price>prefs.coins)return error('Te faltan '+fmt(price-prefs.coins)+' monedas para cambiar el apodo.');
  const data={alias:input,team,visible:$('boardVisible').checked,price};
@@ -134,7 +135,7 @@ function resultForSharing(){
   alias,province:!privateRun&&validRegion(prefs.team)?districts[prefs.team]:'',
   map:districts[run.area],hero:names[run.logbook?.hero??selected],
   points:fmt(run.equal?skillScore(run):run.score),meters:fmt(run.d),cup:!!run.equal,
-  url:'https://dlaenvios.com/dash/'
+  url:'https://dash.dlaenvios.com/'
  }
 }
 async function renderResultCard(data){
