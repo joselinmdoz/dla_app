@@ -48,7 +48,7 @@ function identity({ db, prizes, clock, checked, update }) {
         // Las reservas antiguas impiden que alguien adopte el nombre de otro
         // corredor cuando este decida cambiarlo. También se comparan variantes.
         check(!(await one('SELECT 1 FROM players WHERE alias_key=? AND uid<>?', name.key, p.uid)) &&
-            !(await one('SELECT 1 FROM alias_history WHERE uid<>? AND shape=? LIMIT 1', p.uid, aliasShape(name.alias))), 409, 'Este apodo o una variante similar ya está reservado.');
+            !(await one('SELECT 1 FROM alias_history WHERE uid<>? AND shape=? LIMIT 1', p.uid, aliasShape(name.alias))), 409, 'Ese apodo ya existe o se parece a uno reservado. Prueba con otro.');
         check(integer(p.profile.coins, cost, Number.MAX_SAFE_INTEGER), 422, 'Saldo de monedas insuficiente.');
         const now = clock();
         (await db.prepare(`INSERT INTO alias_history(uid,old_alias,new_alias,kind,cost,rev,at,actor,reason,op,digest,shape)

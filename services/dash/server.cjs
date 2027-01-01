@@ -7,7 +7,7 @@ const {database}=require('./db.cjs');
 const {accounts,cookie,setCookie}=require('./accounts.cjs');
 const {storage}=require('./domain/juego.cjs');
 const {rewards}=require('./domain/rewards.cjs');
-const {check,fields,hash,token}=require('./domain/reglas.cjs');
+const {check,fields,hash,token,isToken}=require('./domain/reglas.cjs');
 const {version:rules}=require('./game/src/economia.js');
 
 async function readJson(req) {
@@ -92,6 +92,44 @@ function createApp(config,{db=database(config.databaseUrl)}={}) {
           check(false,404);
         });
         return send(res,200,result);
+      }
+      if(name==='/auth/start'){
+        check(req.method==='POST',405);
+        check(req.headers.origin===config.origin,403,'Origen no válido.');
+        check(!req.headers['sec-fetch-site']||req.headers['sec-fetch-site']==='same-origin',403,'Origen no válido.');
+        const b=await readJson(req);fields(b,[]);limit('credential-start',60);
+        const state=token(),verifier=token();
+        await db.query('INSERT INTO login_attempts(state_hash,verifier,expires,purpose) VALUES($1,$2,$3,$4)',[hash(state),verifier,Date.now()+600000,'player']);
+        setCookie(res,stateName,state,600,config.secure);
+        return send(res,200,{state,challenge:createHash('sha256').update(verifier).digest('base64url'),dlaOrigin:config.dlaOrigin});
+      }
+      if(name==='/auth/credentials'){
+        check(req.method==='POST',405);
+        check(req.headers.origin===config.origin,403,'Origen no válido.');
+        check(!req.headers['sec-fetch-site']||req.headers['sec-fetch-site']==='same-origin',403,'Origen no válido.');
+        const b=await readJson(req),register=b.mode==='register';
+        fields(b,register?['mode','email','password','name','state','challenge']:['mode','email','password','state','challenge']);
+        check((b.mode==='login'||register)&&typeof b.email==='string'&&typeof b.password==='string'&&isToken(b.state)&&isToken(b.challenge),400,'Datos de acceso no válidos.');
+        const email=b.email.trim();
+        check(email.length>0&&email.length<=254&&b.password.length>0&&b.password.length<=1024,400,'Revisa el email y la contraseña.');
+        if(register)check(typeof b.name==='string'&&b.name.trim().length<=120,400,'El nombre no es válido.');
+        limit('credential:'+hash(email.toLowerCase()),register?5:10);
+        let response;
+        try{response=await fetch(new URL('/api/dash/credentials',config.dlaOrigin),{method:'POST',redirect:'error',cache:'no-store',
+          headers:{'Content-Type':'application/json',Authorization:'Bearer '+config.bridgeSecret},
+          body:JSON.stringify({...b,email,...(register?{name:b.name.trim()}: {})}),signal:AbortSignal.timeout(10000)});}catch{
+          return send(res,503,{error:'DLA no está disponible. Vuelve a intentarlo.'});
+        }
+        const result=await response.json().catch(()=>null);
+        if(!response.ok){
+          if(response.status===401)return send(res,401,{error:'Email o contraseña incorrectos.'});
+          if(response.status===403)return send(res,403,{error:'La cuenta DLA está inactiva.'});
+          if(register&&response.status===409)return send(res,409,{error:'El email ya está registrado en DLA.'});
+          if(response.status===429)return send(res,429,{error:'Demasiados intentos. Espera un minuto.'});
+          return send(res,503,{error:'DLA no pudo validar la cuenta. Inténtalo de nuevo.'});
+        }
+        check(isToken(result?.code)&&result.state===b.state,502,'DLA devolvió un código no válido.');
+        return send(res,200,{code:result.code,state:result.state});
       }
       if(name==='/auth/login'||name==='/auth/admin/login'){
         check(req.method==='GET',405);limit('login',60);

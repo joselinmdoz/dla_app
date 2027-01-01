@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
     
     // Verificar si hay algún cliente con email similar
     const similarClient = existingClientsByName.find(
-      c => c.email.toLowerCase() === email.toLowerCase()
+      (c: { id: string; email: string }) => c.email.toLowerCase() === email.toLowerCase()
     )
     if (similarClient) {
       return NextResponse.json(

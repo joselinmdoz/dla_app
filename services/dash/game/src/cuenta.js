@@ -4,7 +4,8 @@
 globalThis.dashAccount=(()=>{
  const configured=document.querySelector('meta[name="dla-api"]')?.content||'';
  const lab=['127.0.0.1','localhost'].includes(location.hostname)&&new URLSearchParams(location.search).get('cuenta')==='1';
- const api=lab?'/api/':/^\/(?:[a-zA-Z0-9_-]+\/)+$/.test(configured)&&location.protocol==='https:'?configured:'';
+ const localDash=['localhost','127.0.0.1'].includes(location.hostname)&&location.port==='8787';
+ const api=lab?'/api/':/^\/(?:[a-zA-Z0-9_-]+\/)+$/.test(configured)&&(location.protocol==='https:'||localDash)?configured:'';
  const offline=new URLSearchParams(location.search).get('invitado')==='1';
  let active=false,busy=false,session,state,live,waiting,saveTimer,flushPromise,qrReady;
  let checking=false,syncTimer=0,connectedAsGuest=false,profileOffered=false;

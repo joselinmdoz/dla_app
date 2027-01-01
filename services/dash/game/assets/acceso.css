@@ -8,6 +8,12 @@
 #entrada button{display:block;position:static;width:100%;height:auto;min-height:44px;border-radius:12px;color:#fff;background:#243247;border:1px solid #58667b;font:700 14px/1.3 system-ui;padding:9px;margin:8px 0;touch-action:manipulation}
 #entrada .gold{background:#ffc44a;color:#191915;border-color:#ffe19c}
 #entrada .link{background:none;border:none;color:#ffdb87;font-weight:600}
+#entrada section h2{font:700 20px/1.2 Outfit,system-ui,sans-serif;margin:0 0 14px;color:#fff}
+#entrada form label{display:block;color:#dce4ee;font-size:13px;font-weight:700;margin:12px 0}
+#entrada form input{display:block;box-sizing:border-box;width:100%;height:44px;margin-top:5px;padding:0 12px;border:1px solid #53647a;border-radius:10px;background:#0b1421;color:#fff;font:500 15px Outfit,system-ui,sans-serif;outline:none}
+#entrada form input:focus-visible{border-color:#ffca55;box-shadow:0 0 0 3px #ffca5540}
+#entrada .formNote{min-height:1.3em;margin:8px 0;color:#ffd37a;font-size:13px}
+#entrada form button:disabled{opacity:.65;cursor:wait}
 #entrada #entryNote:empty{display:none}
 #entrada [hidden]{display:none!important}
 #home .tools #miPerfil{border-radius:25px;padding:3px 9px;width:auto;min-height:33px;color:#ffdf95;background:#192435;font-weight:bold}

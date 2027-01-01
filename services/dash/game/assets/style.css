@@ -533,6 +533,8 @@ body[data-mode=hit] #hud{display:none}
 .card[data-page=ranking] .choice button{padding:.62em .32em}
 .card select,.card input[type=text]{width:100%;font:600 max(16px,.9em) Outfit,sans-serif;display:block;padding:.62em;background:#101c33;color:white;border:1px solid #819bc0;border-radius:.75em;margin:.55em auto;user-select:text;touch-action:auto}
 .card[data-page=profile] label{display:block;text-align:left;margin:1em 0}
+#aliasMessage:not(:empty){display:flex;align-items:flex-start;gap:.62em;text-align:left;color:#ffe6ad;background:linear-gradient(115deg,#442918,#291d24);border:1px solid #ffcb4b;border-left:.27em solid #ffbf38;border-radius:.78em;padding:.72em .82em;font-size:.82em;font-weight:700;line-height:1.35;margin:.68em 0 .9em;box-shadow:0 .35em 1em #0004,inset 0 1px #ffd66a20}
+#aliasMessage:not(:empty)::before{content:"!";flex:0 0 1.48em;width:1.48em;height:1.48em;display:grid;place-items:center;border-radius:50%;background:#ffca47;color:#1b1520;font-weight:900}
 .pos{display:flex;align-items:center;text-align:left;padding:.58em 0;gap:.65em;border-top:1px solid #cddcff21;font-size:.91em}
 .pos img{object-fit:cover;width:3em;height:2.53em;border-radius:.54em}
 .pos b{color:#a4b9ce;min-width:1.58em;text-align:center}

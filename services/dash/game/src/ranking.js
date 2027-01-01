@@ -56,7 +56,7 @@ function showProfile(first=false){
   '<p>'+rules+'</p><label>Provincia representada<select id="province" '+(lock?'disabled':'')+'>'+territoryOptions(prefs.team,'Sin representación')+'</select></label>'+
   '<p>'+teamHint+'</p>'+
   (registered?'<label><input id="boardVisible" type="checkbox" '+(free||account.visible?'checked':'')+'> Mostrar mi apodo y mis marcas a los jugadores del ensayo</label>':'')+
-  '</div><div id="reviewAlias" hidden></div><p id="aliasMessage" role="status"></p>'+
+  '</div><div id="reviewAlias" hidden></div><p id="aliasMessage" role="alert"></p>'+
   '<div id="saveProfileButtons">'+btn('saveAlias',free?'Elegir gratis':'Guardar',true)+(first?btn('omitProfile','Jugar sin apodo'):btn('back','Cancelar'))+'</div>');
  $('alias').value=registered?account.alias:prefs.alias;
  if(account?.moderated)setText('aliasMessage','Tu apodo anterior está oculto por moderación. Solicita una corrección gratuita al administrador.')

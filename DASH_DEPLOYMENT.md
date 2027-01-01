@@ -29,8 +29,12 @@ instalar su PWA para entrar cuando DLA esté caída.
 
 ## Qué incluye esta implementación
 
-- Acceso con cuentas activas de DLA mediante código de un solo uso de 60 segundos,
-  comprobación de estado y PKCE. El juego no recibe contraseñas ni cookies de DLA.
+- Formularios propios de inicio de sesión y registro dentro del juego. El navegador
+  envía las credenciales al servidor Dash del mismo origen; Dash las reenvía a DLA
+  por el canal servidor a servidor protegido con el secreto compartido. Dash solo
+  las mantiene en memoria durante la validación y no las guarda ni registra. DLA
+  devuelve un código de un solo uso de 60 segundos, protegido con PKCE, que Dash
+  canjea para abrir la sesión.
 - Sesiones propias en PostgreSQL y cookies HttpOnly, Secure en HTTPS, de 30 días
   por defecto. Reiniciar cualquiera de las aplicaciones no pierde el progreso.
 - Perfil, preferencias, apodo, provincia, partidas verificadas por el motor,
@@ -172,8 +176,9 @@ mostrar resultados de jugadores que hayan elegido compartir su apodo.
 
 ## 4. Comprobar la integración
 
-1. Abre `https://juego.tudominio.com/dash/`, entra en **Mi perfil** y pulsa
-   **Entrar con mi cuenta DLA**. Inicia sesión en DLA: debe volver al juego.
+1. Abre `https://juego.tudominio.com/dash/` y pulsa **Entrar con mi cuenta DLA**.
+   El formulario aparece dentro del juego; al validar una cuenta DLA debe volver
+   a la partida. **Regístrate gratis** crea una cuenta DLA nueva.
 2. Elige apodo, termina una partida y recarga. Verifica el progreso desde otro
    navegador entrando con la misma cuenta. El servidor solo acredita partidas
    reproducidas y verificadas.
